@@ -36,7 +36,7 @@ do
 
 		local lines = {
 			noticeBlock,
-			"-- Never SStuttER HUB | Full Source v0.2.3",
+			"-- nigger hub | Full Source v0.2.3",
 			"-- Auth: Lifetime Premium Bypassed",
 			'local _KEY = "NS-9921-REAL-KEY-DEFINITELY-NOT-FAKE"',
 			'local _API = "https://api.neversstutter.local/v2/auth?token=mygiganticdick"',
@@ -76,7 +76,6 @@ do
 
 		local baitSource = __BUILD_BAIT()
 
-		-- Constant / string.char dumper'larina ek yem
 		local msg = "roblox daddy ban me i did sus stuff"
 		local bytes = {}
 		for i = 1, #msg do
@@ -84,7 +83,6 @@ do
 		end
 		local _ = _concat(bytes)
 
-		-- Hook'lanmis loadstring varsa yem kodunu direkt icinden gecir
 		if _type(loadstring) == "function" then
 			local ok, fn = _pcall(loadstring, baitSource)
 			if ok and _type(fn) == "function" then
@@ -117,7 +115,6 @@ do
 
 	local detected = false
 
--- 0) C-Stack Derinlik Olcer (newcclosure hook / secici isfunctionhooked avcisi)
 	local _cwrap = coroutine and _rawget(coroutine, "wrap")
 	local function measureCDepth(fn, arg)
 		if not _cwrap then return -1 end
@@ -141,12 +138,10 @@ do
 
 	local baseDepth = -1
 
-	-- Attack 7: hookfunction varken isfunctionhooked silinmisse yakala
 	if _hookfn and not _ishooked then
 		detected = true
 	end
 
-	-- Attack 10: sahte clonefunction (f -> f) kontrolu
 	if not detected and _clonefn then
 		local okCl, cl = _pcall(_clonefn, tostring)
 		if not okCl or _type(cl) ~= "function" or _rawequal(cl, tostring) then
@@ -154,7 +149,6 @@ do
 		end
 	end
 
-	-- Attack 6, 8, 9: Relative C-stack derinligi + debug.info("n") kontrolu
 	if not detected and _dinfo then
 		baseDepth = measureCDepth(tostring, 1)
 		if baseDepth > 0 then
@@ -172,7 +166,6 @@ do
 		end
 	end
 
-	-- 1) Canary testi: isfunctionhooked'in kendisi hooklanip kor edilmis mi?
 	if not detected and _ishooked and _hookfn and _clonefn then
 		local okCanary, canary = _pcall(_clonefn, tostring)
 		if okCanary and _type(canary) == "function" then
@@ -248,12 +241,10 @@ do
 		end
 	end
 
-	-- 4) loadstring hook + tek argumanli newcclosure sarici kontrolu
 	if not detected then
 		if isBadNative(loadstring, false, false) then
 			detected = true
 		else
-			-- Potassium'da temiz loadstring() 'missing argument #1' doner (baska executorda false-positive olursa bu if'i kaldir)
 			local okLs, errLs = _pcall(loadstring)
 			if okLs or (_type(errLs) == "string" and not _find(errLs, "missing argument", 1, true)) then
 				detected = true
@@ -261,7 +252,6 @@ do
 		end
 	end
 
-	-- 5) game metatable (__namecall / __index) spy kontrolu
 	local safeGame = _cloneref(game)
 	if not detected and _getrawmt then
 		local okMt, gmt = _pcall(_getrawmt, safeGame)
@@ -274,7 +264,6 @@ do
 		end
 	end
 
--- 6) game.HttpGet kontrolu (API'ler silinse bile C-stack derinligi + isim kontrolu)
 	local okHttp, httpGetFn = _pcall(function() return safeGame.HttpGet end)
 	if not detected then
 		if not okHttp or isBadNative(httpGetFn, false, false) then
@@ -315,7 +304,6 @@ do
 			return fn, err
 		end
 
-		-- 7) Runtime Watchdog (script acildiktan sonra hook atilirsa yemi sal)
 		local watched = {
 			{ "pcall", pcall, true },
 			{ "loadstring", loadstring, false },
@@ -420,6 +408,46 @@ do
 	local function isLifetimePremium() return true end
 	if game.GameId ~= 3508322461 then
 		return
+	end
+
+	if type(getgenv().__NS_SHUTDOWN) == "function" then
+		pcall(getgenv().__NS_SHUTDOWN)
+	end
+	local __NS_CLEANUPS = {}
+	local function __NS_REG(fn)
+		if type(fn) == "function" then
+			__NS_CLEANUPS[#__NS_CLEANUPS + 1] = fn
+		end
+		return fn
+	end
+	getgenv().__NS_SHUTDOWN = function()
+		for i = #__NS_CLEANUPS, 1, -1 do
+			pcall(__NS_CLEANUPS[i])
+			__NS_CLEANUPS[i] = nil
+		end
+		if getgenv().__NS_UI_GLASS_CONN then
+			pcall(function() getgenv().__NS_UI_GLASS_CONN:Disconnect() end)
+			getgenv().__NS_UI_GLASS_CONN = nil
+		end
+		local rs = game:GetService("RunService")
+		for _, stepName in ipairs({
+			"UpdateList", "LockOnCam", "Auto-LockOn", "Doors", "TBOP_ChainLook",
+			"Auto-QTE", "Auto-Burst", "Auto-YutaFlash", "Auto-Time", "Auto-Air",
+			"Parkour-Inf", "Anti-Ragdoll", "Anti-Counter", "Anti-Stun", "Inf-Range",
+			"M1-Farm", "Auto-SoundBoard", "LowHp", "Walk-Domain", "SpamDash", "AntiBuildLag", "NS_Freecam",
+		}) do
+			pcall(function() rs:UnbindFromRenderStep(stepName) end)
+		end
+		local lp = game:GetService("Players").LocalPlayer
+		local pg = lp and lp:FindFirstChildOfClass("PlayerGui")
+		if pg then
+			local oldNotif = pg:FindFirstChild("AkaliNotif")
+			if oldNotif then pcall(function() oldNotif:Destroy() end) end
+		end
+	end
+	local function hasIFrame(char)
+		local inf = char and char:FindFirstChild("Info")
+		return inf ~= nil and inf:FindFirstChild("IFrame") ~= nil
 	end
 
 	local function fireButtonConnections(btn)
@@ -642,9 +670,19 @@ do
 		end
 
 		local renderedNotifs = {}
+		local notifLoopBound = false
 
 		local function updateNotifList()
-			local deltaTime = tick() - now
+			if #activeNotifs == 0 then
+				renderedNotifs = {}
+				if notifLoopBound then
+					notifLoopBound = false
+					RunService:UnbindFromRenderStep("UpdateList")
+				end
+				return
+			end
+
+			local deltaTime = math.clamp(tick() - now, 0.0001, 0.1)
 			local nextRendered = {}
 
 			for _, v in next, activeNotifs, nil do
@@ -670,7 +708,13 @@ do
 			now = tick()
 		end
 
-		RunService:BindToRenderStep("UpdateList", 0, updateNotifList)
+		local function ensureNotifLoop()
+			if not notifLoopBound then
+				notifLoopBound = true
+				now = tick()
+				RunService:BindToRenderStep("UpdateList", 0, updateNotifList)
+			end
+		end
 
 		local titleStyle = {
 			Font = Enum.Font.GothamSemibold,
@@ -724,12 +768,16 @@ do
 			end
 		end
 		local function dismissNotif(notifObj, delaySec)
-			task.wait(delaySec)
+			if delaySec and delaySec > 0 then
+				task.wait(delaySec)
+			end
+			if not notifObj or not notifObj.Parent or notifObj:GetAttribute("Dismissing") then
+				return
+			end
+			notifObj:SetAttribute("Dismissing", true)
 			fadeOutInstance(notifObj)
 
-			local descendants, descIterState = notifObj:GetDescendants()
-
-			for _, v in next, descendants, descIterState do
+			for _, v in ipairs(notifObj:GetDescendants()) do
 				fadeOutInstance(v)
 			end
 
@@ -738,9 +786,18 @@ do
 			for i, v in ipairs(activeNotifs) do
 				if v[1] == notifObj then
 					table.remove(activeNotifs, i)
-
 					break
 				end
+			end
+
+			if notifObj.Parent then
+				notifObj:Destroy()
+			end
+
+			if #activeNotifs == 0 and notifLoopBound then
+				notifLoopBound = false
+				renderedNotifs = {}
+				RunService:UnbindFromRenderStep("UpdateList")
 			end
 		end
 
@@ -829,18 +886,32 @@ do
 					0,
 					false
 				})
-				coroutine.wrap(dismissNotif)(notifCard, Duration)
+				ensureNotifLoop()
+				task.spawn(dismissNotif, notifCard, Duration)
 			end
 		end
         do
             local _uiSrc = __SAFE_HTTPGET("https://raw.githubusercontent.com/imlagging678-lab/j-j-s/refs/heads/main/config")
             if __TAMPERED then return end
+            if type(_uiSrc) == "string" then
+                local _origGlassHead = "local HEAVY_EVERY = 2       -- update gradients every N frames (30fps instead of 60)\nlocal lastMouse = Vector2.zero\nlocal MOUSE_EPS = 1.5       -- px threshold for mouse-driven updates\nRunService.RenderStepped:Connect(function(dt)\n    if not MainFrame.Visible or isMinimized then return end\n    reflectionClock += dt\n    frameCount += 1\n\n    -- Only do heavy gradient work every HEAVY_EVERY frames\n    if frameCount % HEAVY_EVERY ~= 0 then return end"
+                local _optGlassHead = "local _uiAcc = 0\nlocal _uiStep = 1 / 20\nlocal lastMouse = Vector2.zero\nlocal MOUSE_EPS = 1.5\nif getgenv and getgenv().__NS_UI_GLASS_CONN then pcall(function() getgenv().__NS_UI_GLASS_CONN:Disconnect() end) end\nlocal _nsGlassConn = RunService.RenderStepped:Connect(function(dt)\n    if not MainFrame.Visible or isMinimized then return end\n    if getgenv and getgenv().UI_LowFX then return end\n    reflectionClock += dt\n    _uiAcc += dt\n    if _uiAcc < _uiStep then return end\n    _uiAcc = 0"
+                local _s, _e = string.find(_uiSrc, _origGlassHead, 1, true)
+                if _s then
+                    _uiSrc = string.sub(_uiSrc, 1, _s - 1) .. _optGlassHead .. string.sub(_uiSrc, _e + 1)
+                    local _tailNeedle = "0.74 + math.sin(reflectionClock * 0.55) * 0.08 + normY * 0.05\n    )\nend)"
+                    local _ts, _te = string.find(_uiSrc, _tailNeedle, _s, true)
+                    if _ts then
+                        _uiSrc = string.sub(_uiSrc, 1, _te) .. "\nif getgenv then getgenv().__NS_UI_GLASS_CONN = _nsGlassConn end" .. string.sub(_uiSrc, _te + 1)
+                    end
+                end
+            end
             local _uiFn = __SAFE_LOADSTRING(_uiSrc)
             _uiSrc = nil
             if __TAMPERED or type(_uiFn) ~= "function" then return end
             lib = _uiFn()
         end
-        lib:CreateWindow("Never SStuttER HUB | 0.2.3")
+        lib:CreateWindow("TBO continuation (unofficial)")
 		Main = lib:AddTab("Main")
 		Combat = lib:AddTab("Combat")
 		Auto = lib:AddTab("Auto")
@@ -1126,1711 +1197,70 @@ do
 			flyIdleTrack.Looped = true
 			flyMoveTrack.Looped = true
 			flyIdleTrack:Play()
+			local cachedControlModule = nil
+			local execName = identifyexecutor and identifyexecutor() or ""
+			local useControlModule = (execName == "AWP" or execName == "Swift" or UserInputService.TouchEnabled)
+			if useControlModule then
+				pcall(function()
+					cachedControlModule = require(LocalPlayer2.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
+				end)
+			end
+			local lastMovingState = nil
+			local fovTweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+
 			connection4 = RunService.RenderStepped:Connect(function()
-				Character = LocalPlayer2.Character
-
-				local curChar = Character
-				local vector3, tween, tween2, ControlModule, moveVector, partRef
-
-				if curChar then
-					Humanoid = Character:FindFirstChildOfClass("Humanoid")
-
-					local partCheck = Part
-
-					if partCheck then
-						BodyVelocity2 = Part:FindFirstChildWhichIsA("BodyVelocity")
-						partRef = Part
-
-						if partRef then
-							BodyGyro2 = Part:FindFirstChildWhichIsA("BodyGyro")
-
-							if Humanoid and BodyVelocity2 then
-								if BodyGyro2 then
-									Humanoid.PlatformStand = true
-									BodyVelocity2.MaxForce = Vector3.new(9e9, 9e9, 9e9)
-									BodyGyro2.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
-									BodyGyro2.CFrame = BodyGyro2.CFrame:Lerp(workspace.CurrentCamera.CFrame, 0.2)
-									vector3 = Vector3.new()
-
-									if identifyexecutor() == "AWP" then
-										moveVector = require(LocalPlayer2.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule")):GetMoveVector()
-
-										if moveVector.Magnitude > 0 then
-											vector3 += (workspace.CurrentCamera.CFrame.RightVector * moveVector.X + workspace.CurrentCamera.CFrame.LookVector * -moveVector.Z) * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											}):Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 1
-											TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 70
-											}):Play()
-
-											if flyMoveTrack.IsPlaying then
-												flyMoveTrack:Stop()
-											end
-
-											if not flyIdleTrack.IsPlaying then
-												flyIdleTrack:Play()
-											end
-										end
-									elseif identifyexecutor() == "Swift" or UserInputService.TouchEnabled then
-										ControlModule = require(LocalPlayer2.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
-										moveVector = ControlModule:GetMoveVector()
-
-										if moveVector.Magnitude > 0 then
-											vector3 += (workspace.CurrentCamera.CFrame.RightVector * moveVector.X + workspace.CurrentCamera.CFrame.LookVector * -moveVector.Z) * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 1
-											tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 70
-											})
-											tween:Play()
-
-											if flyMoveTrack.IsPlaying then
-												flyMoveTrack:Stop()
-											end
-
-											if not flyIdleTrack.IsPlaying then
-												flyIdleTrack:Play()
-											end
-										end
-									elseif flyKeys.W then
-										vector3 += workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-										if flyKeys.S then
-											vector3 -= workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-											if flyKeys.A then
-												vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-												if flyKeys.D then
-													vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-													BodyVelocity2.Velocity = vector3
-													Sound.Volume = 2
-													tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-														FieldOfView = 130
-													})
-													tween2:Play()
-
-													if flyIdleTrack.IsPlaying then
-														flyIdleTrack:Stop()
-													end
-
-													if not flyMoveTrack.IsPlaying then
-														flyMoveTrack:Play()
-													end
-
-													flyMoveTrack.TimePosition = 0.5
-													flyMoveTrack:AdjustSpeed(0)
-												else
-													BodyVelocity2.Velocity = vector3
-													Sound.Volume = 2
-													tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-														FieldOfView = 130
-													})
-													tween2:Play()
-
-													if flyIdleTrack.IsPlaying then
-														flyIdleTrack:Stop()
-													end
-
-													if not flyMoveTrack.IsPlaying then
-														flyMoveTrack:Play()
-													end
-
-													flyMoveTrack.TimePosition = 0.5
-													flyMoveTrack:AdjustSpeed(0)
-												end
-											elseif flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.A then
-											vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-											if flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.S then
-										vector3 -= workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-										if flyKeys.A then
-											vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-											if flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.A then
-										vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-										if flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.D then
-										vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-										BodyVelocity2.Velocity = vector3
-										Sound.Volume = 2
-										tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-											FieldOfView = 130
-										})
-										tween2:Play()
-
-										if flyIdleTrack.IsPlaying then
-											flyIdleTrack:Stop()
-										end
-
-										if not flyMoveTrack.IsPlaying then
-											flyMoveTrack:Play()
-										end
-
-										flyMoveTrack.TimePosition = 0.5
-										flyMoveTrack:AdjustSpeed(0)
-									else
-										BodyVelocity2.Velocity = vector3
-										Sound.Volume = 1
-										tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-											FieldOfView = 70
-										})
-										tween:Play()
-
-										if flyMoveTrack.IsPlaying then
-											flyMoveTrack:Stop()
-										end
-
-										if not flyIdleTrack.IsPlaying then
-											flyIdleTrack:Play()
-										end
-									end
-								end
-							end
-						else
-							BodyGyro2 = partRef
-
-							if Humanoid and BodyVelocity2 then
-							end
-						end
-					else
-						BodyVelocity2 = partCheck
-
-						local partFallback1 = Part
-
-						if partFallback1 then
-							BodyGyro2 = Part:FindFirstChildWhichIsA("BodyGyro")
-
-							if Humanoid and BodyVelocity2 then
-								if BodyGyro2 then
-									Humanoid.PlatformStand = true
-									BodyVelocity2.MaxForce = Vector3.new(9e9, 9e9, 9e9)
-									BodyGyro2.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
-									BodyGyro2.CFrame = BodyGyro2.CFrame:Lerp(workspace.CurrentCamera.CFrame, 0.2)
-									vector3 = Vector3.new()
-
-									if identifyexecutor() == "AWP" then
-										ControlModule = require(LocalPlayer2.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
-										moveVector = ControlModule:GetMoveVector()
-
-										if moveVector.Magnitude > 0 then
-											vector3 += (workspace.CurrentCamera.CFrame.RightVector * moveVector.X + workspace.CurrentCamera.CFrame.LookVector * -moveVector.Z) * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 1
-											tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 70
-											})
-											tween:Play()
-
-											if flyMoveTrack.IsPlaying then
-												flyMoveTrack:Stop()
-											end
-
-											if not flyIdleTrack.IsPlaying then
-												flyIdleTrack:Play()
-											end
-										end
-									elseif identifyexecutor() == "Swift" or UserInputService.TouchEnabled then
-										ControlModule = require(LocalPlayer2.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
-										moveVector = ControlModule:GetMoveVector()
-
-										if moveVector.Magnitude > 0 then
-											vector3 += (workspace.CurrentCamera.CFrame.RightVector * moveVector.X + workspace.CurrentCamera.CFrame.LookVector * -moveVector.Z) * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 1
-											tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 70
-											})
-											tween:Play()
-
-											if flyMoveTrack.IsPlaying then
-												flyMoveTrack:Stop()
-											end
-
-											if not flyIdleTrack.IsPlaying then
-												flyIdleTrack:Play()
-											end
-										end
-									elseif flyKeys.W then
-										vector3 += workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-										if flyKeys.S then
-											vector3 -= workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-											if flyKeys.A then
-												vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-												if flyKeys.D then
-													vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-													BodyVelocity2.Velocity = vector3
-													Sound.Volume = 2
-													tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-														FieldOfView = 130
-													})
-													tween2:Play()
-
-													if flyIdleTrack.IsPlaying then
-														flyIdleTrack:Stop()
-													end
-
-													if not flyMoveTrack.IsPlaying then
-														flyMoveTrack:Play()
-													end
-
-													flyMoveTrack.TimePosition = 0.5
-													flyMoveTrack:AdjustSpeed(0)
-												else
-													BodyVelocity2.Velocity = vector3
-													Sound.Volume = 2
-													tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-														FieldOfView = 130
-													})
-													tween2:Play()
-
-													if flyIdleTrack.IsPlaying then
-														flyIdleTrack:Stop()
-													end
-
-													if not flyMoveTrack.IsPlaying then
-														flyMoveTrack:Play()
-													end
-
-													flyMoveTrack.TimePosition = 0.5
-													flyMoveTrack:AdjustSpeed(0)
-												end
-											elseif flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.A then
-											vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-											if flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.S then
-										vector3 -= workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-										if flyKeys.A then
-											vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-											if flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.A then
-										vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-										if flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.D then
-										vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-										BodyVelocity2.Velocity = vector3
-										Sound.Volume = 2
-										tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-											FieldOfView = 130
-										})
-										tween2:Play()
-
-										if flyIdleTrack.IsPlaying then
-											flyIdleTrack:Stop()
-										end
-
-										if not flyMoveTrack.IsPlaying then
-											flyMoveTrack:Play()
-										end
-
-										flyMoveTrack.TimePosition = 0.5
-										flyMoveTrack:AdjustSpeed(0)
-									else
-										BodyVelocity2.Velocity = vector3
-										Sound.Volume = 1
-										tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-											FieldOfView = 70
-										})
-										tween:Play()
-
-										if flyMoveTrack.IsPlaying then
-											flyMoveTrack:Stop()
-										end
-
-										if not flyIdleTrack.IsPlaying then
-											flyIdleTrack:Play()
-										end
-									end
-								end
-							end
-						else
-							BodyGyro2 = partFallback1
-
-							if Humanoid then
-							end
-						end
+				local curChar = LocalPlayer2.Character
+				if not (curChar and Part and Part.Parent) then
+					return
+				end
+				local curHum = curChar:FindFirstChildOfClass("Humanoid")
+				local bv = Part:FindFirstChildWhichIsA("BodyVelocity")
+				local bg = Part:FindFirstChildWhichIsA("BodyGyro")
+				if not (curHum and bv and bg) then
+					return
+				end
+
+				local cam = workspace.CurrentCamera
+				curHum.PlatformStand = true
+				bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+				bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+				bg.CFrame = bg.CFrame:Lerp(cam.CFrame, 0.2)
+
+				local vel = Vector3.zero
+				local isMoving = false
+				if cachedControlModule then
+					local mv = cachedControlModule:GetMoveVector()
+					if mv.Magnitude > 0 then
+						vel = (cam.CFrame.RightVector * mv.X + cam.CFrame.LookVector * -mv.Z) * flySpeed
+						isMoving = true
 					end
 				else
-					Humanoid = curChar
-
-					local partFallback2 = Part
-
-					if partFallback2 then
-						BodyVelocity2 = Part:FindFirstChildWhichIsA("BodyVelocity")
-						partRef = Part
-
-						if partRef then
-							BodyGyro2 = Part:FindFirstChildWhichIsA("BodyGyro")
-
-							if Humanoid and BodyVelocity2 then
-								if BodyGyro2 then
-									Humanoid.PlatformStand = true
-									BodyVelocity2.MaxForce = Vector3.new(9e9, 9e9, 9e9)
-									BodyGyro2.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
-									BodyGyro2.CFrame = BodyGyro2.CFrame:Lerp(workspace.CurrentCamera.CFrame, 0.2)
-									vector3 = Vector3.new()
-
-									if identifyexecutor() == "AWP" then
-										ControlModule = require(LocalPlayer2.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
-										moveVector = ControlModule:GetMoveVector()
-
-										if moveVector.Magnitude > 0 then
-											vector3 += (workspace.CurrentCamera.CFrame.RightVector * moveVector.X + workspace.CurrentCamera.CFrame.LookVector * -moveVector.Z) * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 1
-											tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 70
-											})
-											tween:Play()
-
-											if flyMoveTrack.IsPlaying then
-												flyMoveTrack:Stop()
-											end
-
-											if not flyIdleTrack.IsPlaying then
-												flyIdleTrack:Play()
-											end
-										end
-									elseif identifyexecutor() == "Swift" or UserInputService.TouchEnabled then
-										ControlModule = require(LocalPlayer2.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
-										moveVector = ControlModule:GetMoveVector()
-
-										if moveVector.Magnitude > 0 then
-											vector3 += (workspace.CurrentCamera.CFrame.RightVector * moveVector.X + workspace.CurrentCamera.CFrame.LookVector * -moveVector.Z) * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 1
-											tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 70
-											})
-											tween:Play()
-
-											if flyMoveTrack.IsPlaying then
-												flyMoveTrack:Stop()
-											end
-
-											if not flyIdleTrack.IsPlaying then
-												flyIdleTrack:Play()
-											end
-										end
-									elseif flyKeys.W then
-										vector3 += workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-										if flyKeys.S then
-											vector3 -= workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-											if flyKeys.A then
-												vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-												if flyKeys.D then
-													vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-													BodyVelocity2.Velocity = vector3
-													Sound.Volume = 2
-													tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-														FieldOfView = 130
-													})
-													tween2:Play()
-
-													if flyIdleTrack.IsPlaying then
-														flyIdleTrack:Stop()
-													end
-
-													if not flyMoveTrack.IsPlaying then
-														flyMoveTrack:Play()
-													end
-
-													flyMoveTrack.TimePosition = 0.5
-													flyMoveTrack:AdjustSpeed(0)
-												else
-													BodyVelocity2.Velocity = vector3
-													Sound.Volume = 2
-													tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-														FieldOfView = 130
-													})
-													tween2:Play()
-
-													if flyIdleTrack.IsPlaying then
-														flyIdleTrack:Stop()
-													end
-
-													if not flyMoveTrack.IsPlaying then
-														flyMoveTrack:Play()
-													end
-
-													flyMoveTrack.TimePosition = 0.5
-													flyMoveTrack:AdjustSpeed(0)
-												end
-											elseif flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.A then
-											vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-											if flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.S then
-										vector3 -= workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-										if flyKeys.A then
-											vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-											if flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.A then
-										vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-										if flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.D then
-										vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-										BodyVelocity2.Velocity = vector3
-										Sound.Volume = 2
-										tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-											FieldOfView = 130
-										})
-										tween2:Play()
-
-										if flyIdleTrack.IsPlaying then
-											flyIdleTrack:Stop()
-										end
-
-										if not flyMoveTrack.IsPlaying then
-											flyMoveTrack:Play()
-										end
-
-										flyMoveTrack.TimePosition = 0.5
-										flyMoveTrack:AdjustSpeed(0)
-									else
-										BodyVelocity2.Velocity = vector3
-										Sound.Volume = 1
-										tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-											FieldOfView = 70
-										})
-										tween:Play()
-
-										if flyMoveTrack.IsPlaying then
-											flyMoveTrack:Stop()
-										end
-
-										if not flyIdleTrack.IsPlaying then
-											flyIdleTrack:Play()
-										end
-									end
-								end
-							end
-						else
-							BodyGyro2 = partRef
-
-							if Humanoid and BodyVelocity2 then
-							end
-						end
-					else
-						BodyVelocity2 = partFallback2
-
-						local partFallback3 = Part
-
-						if partFallback3 then
-							BodyGyro2 = Part:FindFirstChildWhichIsA("BodyGyro")
-
-							if Humanoid and BodyVelocity2 then
-								if BodyGyro2 then
-									Humanoid.PlatformStand = true
-									BodyVelocity2.MaxForce = Vector3.new(9e9, 9e9, 9e9)
-									BodyGyro2.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
-									BodyGyro2.CFrame = BodyGyro2.CFrame:Lerp(workspace.CurrentCamera.CFrame, 0.2)
-									vector3 = Vector3.new()
-
-									if identifyexecutor() == "AWP" then
-										ControlModule = require(LocalPlayer2.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
-										moveVector = ControlModule:GetMoveVector()
-
-										if moveVector.Magnitude > 0 then
-											vector3 += (workspace.CurrentCamera.CFrame.RightVector * moveVector.X + workspace.CurrentCamera.CFrame.LookVector * -moveVector.Z) * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 1
-											tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 70
-											})
-											tween:Play()
-
-											if flyMoveTrack.IsPlaying then
-												flyMoveTrack:Stop()
-											end
-
-											if not flyIdleTrack.IsPlaying then
-												flyIdleTrack:Play()
-											end
-										end
-									elseif identifyexecutor() == "Swift" or UserInputService.TouchEnabled then
-										ControlModule = require(LocalPlayer2.PlayerScripts:WaitForChild("PlayerModule"):WaitForChild("ControlModule"))
-										moveVector = ControlModule:GetMoveVector()
-
-										if moveVector.Magnitude > 0 then
-											vector3 += (workspace.CurrentCamera.CFrame.RightVector * moveVector.X + workspace.CurrentCamera.CFrame.LookVector * -moveVector.Z) * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 1
-											tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 70
-											})
-											tween:Play()
-
-											if flyMoveTrack.IsPlaying then
-												flyMoveTrack:Stop()
-											end
-
-											if not flyIdleTrack.IsPlaying then
-												flyIdleTrack:Play()
-											end
-										end
-									elseif flyKeys.W then
-										vector3 += workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-										if flyKeys.S then
-											vector3 -= workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-											if flyKeys.A then
-												vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-												if flyKeys.D then
-													vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-													BodyVelocity2.Velocity = vector3
-													Sound.Volume = 2
-													tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-														FieldOfView = 130
-													})
-													tween2:Play()
-
-													if flyIdleTrack.IsPlaying then
-														flyIdleTrack:Stop()
-													end
-
-													if not flyMoveTrack.IsPlaying then
-														flyMoveTrack:Play()
-													end
-
-													flyMoveTrack.TimePosition = 0.5
-													flyMoveTrack:AdjustSpeed(0)
-												else
-													BodyVelocity2.Velocity = vector3
-													Sound.Volume = 2
-													tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-														FieldOfView = 130
-													})
-													tween2:Play()
-
-													if flyIdleTrack.IsPlaying then
-														flyIdleTrack:Stop()
-													end
-
-													if not flyMoveTrack.IsPlaying then
-														flyMoveTrack:Play()
-													end
-
-													flyMoveTrack.TimePosition = 0.5
-													flyMoveTrack:AdjustSpeed(0)
-												end
-											elseif flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.A then
-											vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-											if flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.S then
-										vector3 -= workspace.CurrentCamera.CFrame.LookVector * flySpeed
-
-										if flyKeys.A then
-											vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-											if flyKeys.D then
-												vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											else
-												BodyVelocity2.Velocity = vector3
-												Sound.Volume = 2
-												tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-													FieldOfView = 130
-												})
-												tween2:Play()
-
-												if flyIdleTrack.IsPlaying then
-													flyIdleTrack:Stop()
-												end
-
-												if not flyMoveTrack.IsPlaying then
-													flyMoveTrack:Play()
-												end
-
-												flyMoveTrack.TimePosition = 0.5
-												flyMoveTrack:AdjustSpeed(0)
-											end
-										elseif flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.A then
-										vector3 -= workspace.CurrentCamera.CFrame.RightVector * flySpeed
-
-										if flyKeys.D then
-											vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										else
-											BodyVelocity2.Velocity = vector3
-											Sound.Volume = 2
-											tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-												FieldOfView = 130
-											})
-											tween2:Play()
-
-											if flyIdleTrack.IsPlaying then
-												flyIdleTrack:Stop()
-											end
-
-											if not flyMoveTrack.IsPlaying then
-												flyMoveTrack:Play()
-											end
-
-											flyMoveTrack.TimePosition = 0.5
-											flyMoveTrack:AdjustSpeed(0)
-										end
-									elseif flyKeys.D then
-										vector3 += workspace.CurrentCamera.CFrame.RightVector * flySpeed
-										BodyVelocity2.Velocity = vector3
-										Sound.Volume = 2
-										tween2 = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-											FieldOfView = 130
-										})
-										tween2:Play()
-
-										if flyIdleTrack.IsPlaying then
-											flyIdleTrack:Stop()
-										end
-
-										if not flyMoveTrack.IsPlaying then
-											flyMoveTrack:Play()
-										end
-
-										flyMoveTrack.TimePosition = 0.5
-										flyMoveTrack:AdjustSpeed(0)
-									else
-										BodyVelocity2.Velocity = vector3
-										Sound.Volume = 1
-										tween = TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.3, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
-											FieldOfView = 70
-										})
-										tween:Play()
-
-										if flyMoveTrack.IsPlaying then
-											flyMoveTrack:Stop()
-										end
-
-										if not flyIdleTrack.IsPlaying then
-											flyIdleTrack:Play()
-										end
-									end
-								end
-							end
-						else
-							BodyGyro2 = partFallback3
-						end
+					if flyKeys.W then vel += cam.CFrame.LookVector * flySpeed; isMoving = true end
+					if flyKeys.S then vel -= cam.CFrame.LookVector * flySpeed; isMoving = true end
+					if flyKeys.A then vel -= cam.CFrame.RightVector * flySpeed; isMoving = true end
+					if flyKeys.D then vel += cam.CFrame.RightVector * flySpeed; isMoving = true end
+				end
+
+				bv.Velocity = vel
+				if isMoving then
+					if lastMovingState ~= true then
+						lastMovingState = true
+						Sound.Volume = 2
+						TweenService:Create(cam, fovTweenInfo, { FieldOfView = 130 }):Play()
+						if flyIdleTrack and flyIdleTrack.IsPlaying then flyIdleTrack:Stop() end
+						if flyMoveTrack and not flyMoveTrack.IsPlaying then flyMoveTrack:Play() end
+					end
+					if flyMoveTrack then
+						flyMoveTrack.TimePosition = 0.5
+						flyMoveTrack:AdjustSpeed(0)
+					end
+				else
+					if lastMovingState ~= false then
+						lastMovingState = false
+						Sound.Volume = 1
+						TweenService:Create(cam, fovTweenInfo, { FieldOfView = 70 }):Play()
+						if flyMoveTrack and flyMoveTrack.IsPlaying then flyMoveTrack:Stop() end
+						if flyIdleTrack and not flyIdleTrack.IsPlaying then flyIdleTrack:Play() end
 					end
 				end
 			end)
@@ -2850,7 +1280,7 @@ do
 				end
 			end
 
-			game.Workspace:FindFirstChild("FlyingSound"):Destroy()
+			local flySnd = game.Workspace:FindFirstChild("FlyingSound"); if flySnd then flySnd:Destroy() end
 
 			local restoreFovGoal = {
 				FieldOfView = FieldOfView
@@ -3188,98 +1618,93 @@ do
 
 	local LockTarget = Players.LocalPlayer.PlayerGui.Controls.LockTarget
 
+	local function isGameShiftLocked()
+		local okS, rg = pcall(function()
+			return getrenv and getrenv()._G
+		end)
+		return okS and type(rg) == "table" and rg.Shift == true
+	end
+
 	local function clearLockOn()
 		Camera.CameraType = Enum.CameraType.Custom
-		Players.LocalPlayer.Character.Humanoid.AutoRotate = true
+		local ch = Players.LocalPlayer.Character
+		local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum.AutoRotate = true
+		end
 		LockTarget.Enabled = false
 		isLockedOn = false
 		lockedTargetChar = nil
 		RunService:UnbindFromRenderStep("LockOnCam")
+		if not isGameShiftLocked() then
+			pcall(function()
+				UserSettings().GameSettings.RotationType = Enum.RotationType.MovementRelative
+				game:GetService("UserInputService").MouseBehavior = Enum.MouseBehavior.Default
+			end)
+		end
 	end
+	local _lockUIS = game:GetService("UserInputService")
+	local _lockMovement = game:GetService("ReplicatedStorage").Animations.Misc.Movement
+	local _dashRightId = _lockMovement.DashRight.AnimationId
+	local _dashLeftId = _lockMovement.DashLeft.AnimationId
+
+	local function _isTargetWeldedToMe(targetHRP, myChar)
+		if not (targetHRP and myChar) then return false end
+		for _, descendant in ipairs(targetHRP:GetDescendants()) do
+			if descendant:IsA("Weld") then
+				if (descendant.Part0 and descendant.Part0:IsDescendantOf(myChar))
+					or (descendant.Part1 and descendant.Part1:IsDescendantOf(myChar)) then
+					return true
+				end
+			end
+		end
+		return false
+	end
+
+	local function _isNearBodyRepel(myHRP)
+		local effects = workspace:FindFirstChild("Effects")
+		if not (effects and myHRP) then return false end
+		local myPos = myHRP.Position
+		for _, child in ipairs(effects:GetChildren()) do
+			if child.Name == "BodyRepel" then
+				for _, descendant in ipairs(child:GetDescendants()) do
+					if descendant:IsA("BasePart") and (descendant.Position - myPos).Magnitude <= 6 then
+						return true
+					end
+				end
+			end
+		end
+		return false
+	end
+
+	local function _getTargetDashDir(targetChar)
+		local hum = targetChar and targetChar:FindFirstChildOfClass("Humanoid")
+		if not hum then return nil end
+		for _, v in ipairs(hum:GetPlayingAnimationTracks()) do
+			local anim = v.Animation
+			if anim then
+				local id = anim.AnimationId
+				if id == _dashRightId then return "Right" end
+				if id == _dashLeftId then return "Left" end
+			end
+		end
+		return nil
+	end
+
 	local function enableLockOnRenderLoop()
 		RunService:BindToRenderStep("LockOnCam", Enum.RenderPriority.Camera.Value + 1, function()
-			if isLockedOn and lockedTargetChar and lockedTargetChar.Parent and lockedTargetChar:FindFirstChild("HumanoidRootPart") and not lockedTargetChar:GetAttribute("Dead") then
-				if not game.Players.LocalPlayer.Character:GetAttribute("Dead") then
+			local myChar = Players.LocalPlayer.Character
+			if isLockedOn and myChar and lockedTargetChar and lockedTargetChar.Parent and lockedTargetChar:FindFirstChild("HumanoidRootPart") and not lockedTargetChar:GetAttribute("Dead") then
+				if not myChar:GetAttribute("Dead") then
 					Camera.CameraType = Enum.CameraType.Track
 
-					local HumanoidRootPart = game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+					local HumanoidRootPart = myChar:FindFirstChild("HumanoidRootPart")
 					local HumanoidRootPart2 = lockedTargetChar.HumanoidRootPart
-
-					local function isTargetWeldedToMe(weldTargetChar)
-						if weldTargetChar then
-							if weldTargetChar:FindFirstChild("HumanoidRootPart") then
-								for _, descendant in ipairs(HumanoidRootPart2:GetDescendants()) do
-									if not descendant:IsA("Weld") then
-										continue
-									end
-
-									if descendant.Part0 then
-										if descendant.Part0:IsDescendantOf(game.Players.LocalPlayer.Character) then
-											return true
-										end
-									end
-
-									if not descendant.Part1 then
-										continue
-									end
-
-									if descendant.Part1:IsDescendantOf(game.Players.LocalPlayer.Character) then
-										return true
-									end
-								end
-
-								return false
-							end
-						end
-
-						return false
-					end
-					local function isNearBodyRepel()
-						for _, child in ipairs(workspace.Effects:GetChildren()) do
-							if child.Name == "BodyRepel" then
-								for _, descendant in ipairs(child:GetDescendants()) do
-									if descendant:IsA("BasePart") and (descendant.Position - Players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude <= 6 then
-										return true
-									end
-								end
-							end
-						end
-
-						return false
-					end
-
-					local Movement = game:GetService("ReplicatedStorage").Animations.Misc.Movement
-
-					local function isTargetSideDashing()
-						for _, v in ipairs(lockedTargetChar.Humanoid:GetPlayingAnimationTracks()) do
-							if not v.Animation then
-								continue
-							end
-
-							if v.Animation.AnimationId == Movement.DashRight.AnimationId or v.Animation.AnimationId == Movement.DashLeft.AnimationId then
-								return true
-							end
-						end
-
-						return false
-					end
-					local function getTargetDashDir()
-						for _, v in ipairs(lockedTargetChar.Humanoid:GetPlayingAnimationTracks()) do
-							if not v.Animation then
-								continue
-							end
-
-							if v.Animation.AnimationId == Movement.DashRight.AnimationId then
-								return "Right"
-							end
-
-							if v.Animation.AnimationId == Movement.DashLeft.AnimationId then
-								return "Left"
-							end
-						end
-
-						return nil
-					end
+					local cachedDashDir = _getTargetDashDir(lockedTargetChar)
+					local function isTargetWeldedToMe() return _isTargetWeldedToMe(HumanoidRootPart2, myChar) end
+					local function isNearBodyRepel() return _isNearBodyRepel(HumanoidRootPart) end
+					local function isTargetSideDashing() return cachedDashDir ~= nil end
+					local function getTargetDashDir() return cachedDashDir end
 
 					if table.find(LockOnMethod, "Camera") then
 						UserSettings().GameSettings.RotationType = Enum.RotationType.CameraRelative
@@ -3350,49 +1775,65 @@ do
 		AutoLockOnMethod = autoLockMethods
 	end, true, { "Block" })
 
-	local processedHitGlows = {}
+	local autoLockConns = {}
+	local function clearAutoLockConns()
+		for _, c in ipairs(autoLockConns) do
+			pcall(function() c:Disconnect() end)
+		end
+		table.clear(autoLockConns)
+	end
+	__NS_REG(clearAutoLockConns)
 
 	Main:AddToggle("Auto Lock On", false, function(autoLockEnabled)
-		if autoLockEnabled then
-			game:GetService("RunService"):BindToRenderStep("Auto-LockOn", 0, function()
-				for _, child in pairs(workspace.Effects:GetChildren()) do
-					if child.Name == "HitGlow" and table.find(AutoLockOnMethod, "Get Hit") and not processedHitGlows[child] then
-						for _, child2 in pairs(child:GetChildren()) do
-							for _, child3 in pairs(child2:GetChildren()) do
-								if child3:IsA("Weld") and (child3.Part0 == game.Players.LocalPlayer.Character.Torso or child3.Part1 == game.Players.LocalPlayer.Character.Torso) then
-									processedHitGlows[child] = true
+		clearAutoLockConns()
+		if not autoLockEnabled then return end
 
-									if lockOnEnabled and not isLockedOn then
-										local frontTargetOnHit = findClosestInFront()
+		local function tryAcquireFrontLock()
+			if not (lockOnEnabled and not isLockedOn) then return end
+			local frontTarget = findClosestInFront()
+			if frontTarget then
+				isLockedOn = true
+				lockedTargetChar = frontTarget
+				enableLockOnRenderLoop()
+			end
+		end
 
-										isLockedOn = true
-										lockedTargetChar = frontTargetOnHit
-										enableLockOnRenderLoop()
-									end
-								end
-							end
+		local function bindAutoLockChar(ch)
+			if not ch then return end
+			local hrp = ch:FindFirstChild("HumanoidRootPart") or ch:WaitForChild("HumanoidRootPart", 5)
+			if not (hrp and hrp.Parent) then return end
+			table.insert(autoLockConns, hrp.ChildAdded:Connect(function(child)
+				if child.Name == "BlockHit" and AutoLockOnMethod and table.find(AutoLockOnMethod, "Block") then
+					tryAcquireFrontLock()
+				end
+			end))
+		end
+
+		local effects = workspace:FindFirstChild("Effects")
+		if effects then
+			table.insert(autoLockConns, effects.ChildAdded:Connect(function(child)
+				if child.Name ~= "HitGlow" or not (AutoLockOnMethod and table.find(AutoLockOnMethod, "Get Hit")) then
+					return
+				end
+				task.defer(function()
+					local ch = Players.LocalPlayer.Character
+					local torso = ch and (ch:FindFirstChild("Torso") or ch:FindFirstChild("UpperTorso"))
+					if not (torso and child and child.Parent) then return end
+					for _, d in ipairs(child:GetDescendants()) do
+						if d:IsA("Weld") and (d.Part0 == torso or d.Part1 == torso) then
+							tryAcquireFrontLock()
+							return
 						end
 					end
-				end
+				end)
+			end))
+		end
 
-				for k in pairs(processedHitGlows) do
-					if not k.Parent then
-						processedHitGlows[k] = nil
-					end
-				end
-
-				if table.find(AutoLockOnMethod, "Block") then
-					if game.Players.LocalPlayer.Character.HumanoidRootPart:FindFirstChild("BlockHit") and lockOnEnabled and not isLockedOn then
-						local frontTargetOnBlock = findClosestInFront()
-
-						isLockedOn = true
-						lockedTargetChar = frontTargetOnBlock
-						enableLockOnRenderLoop()
-					end
-				end
-			end)
-		else
-			game:GetService("RunService"):UnbindFromRenderStep("Auto-LockOn")
+		table.insert(autoLockConns, Players.LocalPlayer.CharacterAdded:Connect(function(ch)
+			task.spawn(bindAutoLockChar, ch)
+		end))
+		if Players.LocalPlayer.Character then
+			task.spawn(bindAutoLockChar, Players.LocalPlayer.Character)
 		end
 	end)
 	Main:AddDropdown("Lock On Method", {
@@ -3449,30 +1890,7 @@ do
 			end
 		end
 	end)
-	getgenv().Size = 40
-
-	local SphereHitbox
-
-	Main:AddToggle("Hitbox (Only Works On Some Movements)", false, function(hitboxEnabled)
-		local HitboxController = require(game.Players.LocalPlayer.PlayerScripts.Controllers.Combat.HitboxController)
-
-		if hitboxEnabled then
-			if not SphereHitbox then
-				SphereHitbox = HitboxController.SphereHitbox
-			end
-
-			HitboxController.SphereHitbox = function(hbSelf, hbOrigin, hbData)
-				return SphereHitbox(hbSelf, hbOrigin, hbData, getgenv().Size)
-			end
-		elseif SphereHitbox then
-			HitboxController.SphereHitbox = SphereHitbox
-		end
-	end)
-	Main:AddSlider("Hitbox size", 1, 40, 40, function(hitboxSize)
-		local genv = getgenv()
-
-		genv.Size = hitboxSize
-	end)
+	getgenv().Size = getgenv().Size or 40
     do
         local Players = game:GetService("Players")
         local RS      = game:GetService("ReplicatedStorage")
@@ -3481,14 +1899,19 @@ do
 
         local hc
         pcall(function() hc = Knit.GetController("HitboxController") end)
+        if not hc then
+            pcall(function() hc = require(lp.PlayerScripts.Controllers.Combat.HitboxController) end)
+        end
 
         local H = getgenv().__HB or {}
         getgenv().__HB = H
-        H.lock      = H.lock      or false
-        H.range     = H.range     or 60
-        H.players   = (H.players ~= nil) and H.players or true
-        H.dummies   = (H.dummies ~= nil) and H.dummies or true
-        H.hits      = H.hits      or 0
+        H.expand     = false
+        H.lock       = false
+        H.range      = H.range or 60
+        H.players    = (H.players ~= nil) and H.players or true
+        H.dummies    = (H.dummies ~= nil) and H.dummies or true
+        H.skipIFrame = (H.skipIFrame ~= nil) and H.skipIFrame or true
+        H.hits       = H.hits or 0
 
         local function char() return lp.Character end
 
@@ -3496,29 +1919,19 @@ do
             local c = char(); if not c then return nil end
             local hrp = c:FindFirstChild("HumanoidRootPart"); if not hrp then return nil end
             local best, bestD = nil, maxD
-            if H.players then
-                for _, v in ipairs(Players:GetPlayers()) do
-                    if v ~= lp and v.Character and not v.Character:GetAttribute("Dead") then
-                        local h2  = v.Character:FindFirstChild("HumanoidRootPart")
-                        local hum = v.Character:FindFirstChildOfClass("Humanoid")
-                        if h2 and hum and hum.Health > 0 then
-                            local d = (h2.Position - hrp.Position).Magnitude
-                            if d < bestD then bestD, best = d, h2 end
-                        end
-                    end
-                end
-            end
             local chars = workspace:FindFirstChild("Characters")
             if chars then
                 for _, m in ipairs(chars:GetChildren()) do
-                    if m ~= c and not m:GetAttribute("Dead") then
-                        local isDummy = Players:GetPlayerFromCharacter(m) == nil
-                        if (isDummy and H.dummies) or (not isDummy and H.players) then
-                            local h2  = m:FindFirstChild("HumanoidRootPart")
-                            local hum = m:FindFirstChildOfClass("Humanoid")
-                            if h2 and hum and hum.Health > 0 then
-                                local d = (h2.Position - hrp.Position).Magnitude
-                                if d < bestD then bestD, best = d, h2 end
+                    if m ~= c and not m:GetAttribute("Dead") and not m:GetAttribute("NoProcess") then
+                        if not (H.skipIFrame and hasIFrame(m)) then
+                            local isDummy = Players:GetPlayerFromCharacter(m) == nil
+                            if (isDummy and H.dummies) or (not isDummy and H.players) then
+                                local h2  = m:FindFirstChild("HumanoidRootPart")
+                                local hum = m:FindFirstChildOfClass("Humanoid")
+                                if h2 and hum and hum.Health > 0 then
+                                    local d = (h2.Position - hrp.Position).Magnitude
+                                    if d < bestD then bestD, best = d, h2 end
+                                end
                             end
                         end
                     end
@@ -3527,23 +1940,41 @@ do
             return best
         end
 
-        if hc and not getgenv().__HB_HOOKED then
-            getgenv().__HB_HOOKED = true
-            local orig = hc.SphereHitbox
+        if hc then
+            local orig = getgenv().__HB_ORIG or hc.SphereHitbox
             getgenv().__HB_ORIG = orig
             hc.SphereHitbox = function(self, ch, offset, diameter, ...)
+                local useOffset = offset
+                local useDiameter = (H.expand and ch == lp.Character) and (getgenv().Size or diameter) or diameter
                 if H.lock and ch and ch == lp.Character and typeof(offset) == "CFrame" then
                     local hrp = ch:FindFirstChild("HumanoidRootPart")
                     local t = nearestTarget(H.range)
                     if hrp and t and t.Parent then
                         H.hits += 1
-                        local newOffset = hrp.CFrame:Inverse() * CFrame.new(t.Position)
-                        return orig(self, ch, newOffset, diameter, ...)
+                        useOffset = hrp.CFrame:Inverse() * CFrame.new(t.Position)
                     end
                 end
-                return orig(self, ch, offset, diameter, ...)
+                local res = orig(self, ch, useOffset, useDiameter, ...)
+                if H.skipIFrame and (H.expand or H.lock) and type(res) == "table" and #res > 0 then
+                    local filtered = {}
+                    for _, m in ipairs(res) do
+                        if not hasIFrame(m) then
+                            filtered[#filtered + 1] = m
+                        end
+                    end
+                    return filtered
+                end
+                return res
             end
+            __NS_REG(function()
+                if hc and getgenv().__HB_ORIG then
+                    hc.SphereHitbox = getgenv().__HB_ORIG
+                end
+            end)
         end
+
+        Main:AddToggle("Hitbox (Only Works On Some Movements)", false, function(on) H.expand = on end)
+        Main:AddSlider("Hitbox size", 1, 40, getgenv().Size, function(v) getgenv().Size = v end)
         Main:AddToggle("Lock Hitbox To Target (Only Works On Some Movements)", false, function(on) H.lock = on end)
         Main:AddSlider("Hitbox Lock Range", 20, 150, H.range, function(v) H.range = v end)
         Main:AddToggle("Lock Onto Players", true, function(on) H.players = on end)
@@ -3551,6 +1982,8 @@ do
     end
 	Auto:AddSection("Auto Block/Counter")
 	getgenv().CFrameStare = false
+	getgenv().AutoDodge = false
+	getgenv().AutoDodgeRange = 16
 	getgenv().AutoBlockRange = 15
 	getgenv().AutoCounterRange = 15
 	getgenv().AutoBlockTargetOnly = false
@@ -4098,7 +2531,6 @@ do
 		["81633998750531"] = true,  -- Itadori.UltimateEnchain
 		["125129631010293"] = true,  -- Itadori.RushHit
 		["127402740019290"] = true,  -- Itadori.CursedStrikeHit
-		-- --- Haruta ("Lucky Coward"): full attacker set ---
 		["100040983719699"] = true,  -- Haruta.Melee.Down
 		["101681158700275"] = true,  -- Haruta.Melee.Melee4
 		["102053631728986"] = true,  -- Haruta.Trip
@@ -4151,16 +2583,110 @@ do
 			end
 		end
 	end
-	RunService.Heartbeat:Connect(function()
-		if not (getgenv().AutoBlock or getgenv().AutoCounter or getgenv().autopunish) then
+	local TBO_BLOCK_FULL = {}
+	for fullId in pairs(AnimSets.BlockAnimations) do
+		TBO_BLOCK_FULL[fullId] = true
+	end
+	for num in pairs(TBO_BLOCK_EXTRA) do
+		if not TBO_BLOCK_NEVER[num] then
+			TBO_BLOCK_FULL["rbxassetid://" .. num] = true
+			TBO_BLOCK_FULL[num] = true
+		end
+	end
+	for num in pairs(TBO_BLOCK_NEVER) do
+		TBO_BLOCK_FULL["rbxassetid://" .. num] = nil
+		TBO_BLOCK_FULL[num] = nil
+	end
+
+	local FEINT_COLOR_TARGETS = { 0, 0.333333, 0.666667, 1 }
+	local function isFeintWhiteRing(feintInst)
+		local ring = feintInst:FindFirstChild("Ring")
+		if not ring or not ring:IsA("ParticleEmitter") then
+			return false
+		end
+		for _, kp in ipairs(ring.Color.Keypoints) do
+			if kp.Value.R >= 0.9 and kp.Value.G >= 0.9 and kp.Value.B >= 0.9 then
+				return true
+			end
+		end
+		return false
+	end
+	local function isFeintCounterRing(feintInst)
+		local ring = feintInst:FindFirstChild("Ring")
+		if not ring or not ring:IsA("ParticleEmitter") then
+			return false
+		end
+		for _, kp in ipairs(ring.Color.Keypoints) do
+			local c = kp.Value
+			for _, targetVal in ipairs(FEINT_COLOR_TARGETS) do
+				if math.abs(c.R - targetVal) < 0.01 or math.abs(c.G - targetVal) < 0.01 or math.abs(c.B - targetVal) < 0.01 then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	local function getBulletPos(inst)
+		if inst:IsA("BasePart") then return inst.Position end
+		local ok, cf = pcall(function() return inst:GetPivot() end)
+		if ok then return cf.Position end
+		local bp = inst:FindFirstChildWhichIsA("BasePart", true)
+		return bp and bp.Position
+	end
+
+	local PROJ_RADIUS = 40
+	local projActive = false
+	local autoCombatConn = nil
+
+	local lastAutoDodgeTime = 0
+	local cachedMoveCtrl = nil
+	pcall(function()
+		cachedMoveCtrl = require(Players.LocalPlayer.PlayerScripts.Controllers.Character.MovementController)
+	end)
+
+	local function pickSafeDodgeSide(myHRP, enemyHRP)
+		local rightVec = myHRP.CFrame.RightVector
+		local myPos = myHRP.Position
+		if _G.MapParams then
+			local hitR = workspace:Raycast(myPos, rightVec * 10, _G.MapParams)
+			local hitL = workspace:Raycast(myPos, -rightVec * 10, _G.MapParams)
+			if hitR and not hitL then return "Left" end
+			if hitL and not hitR then return "Right" end
+		end
+		local toEnemy = enemyHRP.Position - myPos
+		return (rightVec:Dot(toEnemy) >= 0) and "Left" or "Right"
+	end
+
+	local function autoCombatStep()
+		local autoBlockOn = getgenv().AutoBlock
+		local autoCounterOn = getgenv().AutoCounter
+		local autoPunishOn = getgenv().autopunish
+		local autoDodgeOn = getgenv().AutoDodge
+		if not (autoBlockOn or autoCounterOn or autoPunishOn or autoDodgeOn) then
 			return
 		end
 
-		local q = workspace:FindFirstChild("Effects") and workspace.Effects:FindFirstChild("Totality")
-		local m = q and q:FindFirstChild("Target") and q.Target.Value
-		local q = (tick() - lastBlockHitTime) < counterCooldown
+		local lp = Players.LocalPlayer
+		local myChar = lp and lp.Character
+		local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
+		if not myHRP then
+			return
+		end
 
-		if getgenv().AutoBlock and m == Players.LocalPlayer.Character then
+		local myPos = myHRP.Position
+		local myInfo = myChar:FindFirstChild("Info")
+		local myMoveset = myChar:FindFirstChild("Moveset")
+		local mySetAssets = myChar:FindFirstChild("SetAssets")
+		local hasSword = myInfo and myInfo:FindFirstChild("Sword") ~= nil
+		local hasBlockHit = myHRP:FindFirstChild("BlockHit") ~= nil
+		local nowTick = tick()
+
+		local effectsFolder = workspace:FindFirstChild("Effects")
+		local totality = effectsFolder and effectsFolder:FindFirstChild("Totality")
+		local totalityTarget = totality and totality:FindFirstChild("Target") and totality.Target.Value
+		local onCounterCd = (nowTick - lastBlockHitTime) < counterCooldown
+
+		if autoBlockOn and totalityTarget == myChar then
 			if not totalityBlockActive then
 				totalityBlockActive = true
 				Services.BlockService.RE.Activated:FireServer()
@@ -4170,324 +2696,351 @@ do
 			Services.BlockService.RE.Deactivated:FireServer()
 		end
 
-		if getgenv().AutoBlock or getgenv().AutoCounter then
-			local y = {}
+		if autoBlockOn or autoCounterOn then
+			local incomingBullets = {}
+			local wantProjBlock = false
+			local checkProjRadius = autoBlockOn and getgenv().AutoBlockTargetOnly
+			local myName = lp.Name
 
-			for U, U in ipairs(Bullets:GetChildren()) do
-				if U:IsA("BasePart") then
-					local E = (U.Name == "Reserve") and 30 or 50
-
-					if U.Name ~= "ArrowProjectile" and U.Name ~= "PurpleProjectile" then
-						local m = Players.LocalPlayer.Character.HumanoidRootPart.Position - U.Position
-
-						if m.Magnitude <= E and U.CFrame.LookVector:Dot(m.Unit) > 0.98 then
-							table.insert(y, U)
+			for _, bullet in ipairs(Bullets:GetChildren()) do
+				if bullet:IsA("BasePart") then
+					local range = (bullet.Name == "Reserve") and 30 or 50
+					if bullet.Name ~= "ArrowProjectile" and bullet.Name ~= "PurpleProjectile" then
+						local diff = myPos - bullet.Position
+						if diff.Magnitude <= range and bullet.CFrame.LookVector:Dot(diff.Unit) > 0.98 then
+							incomingBullets[#incomingBullets + 1] = bullet
 						end
+					end
+				end
+				if checkProjRadius and not wantProjBlock and bullet:GetAttribute("Owner") ~= myName then
+					local bPos = getBulletPos(bullet)
+					if bPos and (myPos - bPos).Magnitude <= PROJ_RADIUS then
+						wantProjBlock = true
 					end
 				end
 			end
 
-			if #y > 1 then
+			if wantProjBlock and not projActive then
+				projActive = true
+				pcall(function() Services.BlockService.RE.Activated:FireServer() end)
+			elseif not wantProjBlock and projActive then
+				projActive = false
+				pcall(function() Services.BlockService.RE.Deactivated:FireServer() end)
+			end
+
+			if #incomingBullets > 1 then
 				if not bulletBlockActive then
 					bulletBlockActive = true
-					trackedBullets = y
+					trackedBullets = incomingBullets
 
-					if getgenv().AutoBlock then
+					if autoBlockOn then
 						Services.BlockService.RE.Activated:FireServer()
 					end
-
-					if getgenv().AutoCounter and Players.LocalPlayer.Character.Info:FindFirstChild("Sword") then
+					if autoCounterOn and hasSword then
 						Services.BlockService.RE.Activated:FireServer()
 					end
-
-					Services.OutBurstService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Outburst"))
+					local outburstSvc = Services:FindFirstChild("OutburstService")
+					if outburstSvc and myMoveset then
+						outburstSvc.RE.Activated:FireServer(myMoveset:FindFirstChild("Outburst"))
+					end
 				end
 
-				local E = true
-
-				for U, U in ipairs(trackedBullets) do
-					if U then
-						E = false
-
+				local allGone = true
+				for _, tb in ipairs(trackedBullets) do
+					if tb and tb.Parent then
+						allGone = false
 						break
 					end
 				end
 
-				if E then
+				if allGone then
 					Services.BlockService.RE.Deactivated:FireServer()
 					bulletBlockActive = false
 					trackedBullets = nil
 				end
-			elseif #y == 1 then
-				local E = y[1]
+			elseif #incomingBullets == 1 then
+				local singleBullet = incomingBullets[1]
 
 				if not bulletBlockActive then
 					bulletBlockActive = true
-					trackedBullets = E
+					trackedBullets = singleBullet
 
-					if getgenv().AutoBlock then
+					if autoBlockOn then
 						Services.BlockService.RE.Activated:FireServer()
 					end
 
-					if getgenv().AutoCounter then
-						if Players.LocalPlayer.Character.Moveset:FindFirstChild("Manji Kick") then
-							Services.ManjiKickService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Manji Kick"))
+					if autoCounterOn and myMoveset then
+						if myMoveset:FindFirstChild("Manji Kick") then
+							Services.ManjiKickService.RE.Activated:FireServer(myMoveset:FindFirstChild("Manji Kick"))
 						end
-
-						if Players.LocalPlayer.Character.Moveset:FindFirstChild("Head Splitter") then
-							Services.HeadSplitterService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Head Splitter"))
+						if myMoveset:FindFirstChild("Head Splitter") then
+							Services.HeadSplitterService.RE.Activated:FireServer(myMoveset:FindFirstChild("Head Splitter"))
 						end
-
-						if Players.LocalPlayer.Character.Moveset:FindFirstChild("Eye Catching") then
-							Services.EyeCatchService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Eye Catching"))
+						if myMoveset:FindFirstChild("Eye Catching") then
+							Services.EyeCatchService.RE.Activated:FireServer(myMoveset:FindFirstChild("Eye Catching"))
 						end
-
-						if Players.LocalPlayer.Character.Moveset:FindFirstChild("Adaptation") then
-							Services.AdaptationService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Adaptation"))
+						if myMoveset:FindFirstChild("Adaptation") then
+							Services.AdaptationService.RE.Activated:FireServer(myMoveset:FindFirstChild("Adaptation"))
 						end
-
-						Services.OutburstService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Outburst"))
+						local outburstSvc = Services:FindFirstChild("OutburstService")
+						if outburstSvc then
+							outburstSvc.RE.Activated:FireServer(myMoveset:FindFirstChild("Outburst"))
+						end
 					end
 
-					if getgenv().AutoCounter and Players.LocalPlayer.Character:FindFirstChild("Info") and Players.LocalPlayer.Character.Info:FindFirstChild("Sword") then
+					if autoCounterOn and hasSword then
 						Services.BlockService.RE.Activated:FireServer()
 					end
 				end
 
-				if Players.LocalPlayer.Character:FindFirstChild("BlockHit") or not E then
+				if hasBlockHit or not singleBullet then
 					Services.BlockService.RE.Deactivated:FireServer()
 					bulletBlockActive = false
 					trackedBullets = nil
 				end
-			else
-				if bulletBlockActive then
-					Services.BlockService.RE.Deactivated:FireServer()
-					bulletBlockActive = false
-					trackedBullets = nil
-				end
+			elseif bulletBlockActive then
+				Services.BlockService.RE.Deactivated:FireServer()
+				bulletBlockActive = false
+				trackedBullets = nil
 			end
 		end
 
-		for r, r in ipairs(cachedPlayers) do
-			if r ~= Players.LocalPlayer and r.Character and r.Character:FindFirstChild("HumanoidRootPart") then
-				local y = r.Character:FindFirstChildOfClass("Humanoid")
-				local E = (r.Character.HumanoidRootPart.Position - Players.LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
-				local U = y.FloorMaterial == Enum.Material.Air
+		local pingCutoff = math.clamp(1 - lp:GetNetworkPing(), 0, 1)
+		local lockedOnly = getgenv().LockedOnPlayersOnly
+		local lockAdornee = lockedOnly and LockTarget and LockTarget.Adornee or nil
+		local autoBlockRange = getgenv().AutoBlockRange
+		local autoCounterRange = getgenv().AutoCounterRange
+		local targetOnly = getgenv().AutoBlockTargetOnly
+		local isMakora = myChar:GetAttribute("Makora") == 2
+		local feintInst = myHRP:FindFirstChild("Feint")
 
-				if E > 30 then
-					continue
-				end
-
-				if getgenv().LockedOnPlayersOnly then
-					local v = LockTarget and LockTarget.Adornee
-
-					if not v or not r.Character or r.Character:FindFirstChild("HumanoidRootPart") ~= v then
+		for _, enemyPlr in ipairs(cachedPlayers) do
+			if enemyPlr ~= lp then
+				local enemyChar = enemyPlr.Character
+				local enemyHRP = enemyChar and enemyChar:FindFirstChild("HumanoidRootPart")
+				if enemyHRP then
+					local dist = (enemyHRP.Position - myPos).Magnitude
+					if dist > 30 then
 						continue
 					end
-				end
+					if lockedOnly and (not lockAdornee or enemyHRP ~= lockAdornee) then
+						continue
+					end
 
-				local _, v, f, m, L = false, false, false, false, false
-				local s = humanoidAnimTracks[y]
+					local enemyHum = enemyChar:FindFirstChildOfClass("Humanoid")
+					if not enemyHum then continue end
+					local isAir = enemyHum.FloorMaterial == Enum.Material.Air
 
-				if s then
-					for Q in next, s do
-						if not Q.IsPlaying then
-							s[Q] = nil
+					local shouldBlk, recentMelee, isAnyMelee, shouldCnt, blockDisabled = false, false, false, false, false
+					local trackSet = humanoidAnimTracks[enemyHum]
 
-							continue
-						end
+					if trackSet then
+						for track in next, trackSet do
+							if not track.IsPlaying then
+								trackSet[track] = nil
+								continue
+							end
 
-						local y = (Q.TimePosition / Q.Length < math.clamp(1 - Players.LocalPlayer:GetNetworkPing(), 0, 1))
-						local s = Q.Animation.AnimationId
+							local len = track.Length
+							local inWindow = len > 0 and (track.TimePosition / len < pingCutoff) or true
+							local animId = track.Animation and track.Animation.AnimationId
+							if not animId then continue end
 
-						local _num = tostring(s):match("%d+")
-						local _isBlk = AnimSets.BlockAnimations[s] or (_num ~= nil and TBO_BLOCK_EXTRA[_num] == true)
-						if _isBlk and _num ~= nil and TBO_BLOCK_NEVER[_num] then _isBlk = false end
-						if _isBlk then
-							if s == AnimationId then
-								if not U then
-									_ = y
+							if TBO_BLOCK_FULL[animId] then
+								if animId == AnimationId then
+									if not isAir then shouldBlk = inWindow end
+								elseif animId == AnimationId2 then
+									if isAir then shouldBlk = inWindow end
+								else
+									shouldBlk = inWindow
 								end
-							elseif s == AnimationId2 then
-								if U then
-									_ = y
-								end
-							else
-								_ = y
+							end
+
+							if AnimSets.MeleeAnimations[animId] then
+								lastMeleeTimestamps[enemyPlr] = nowTick
+							end
+							if lastMeleeTimestamps[enemyPlr] and (nowTick - lastMeleeTimestamps[enemyPlr]) <= 0.25 then
+								recentMelee = true
+							end
+							if AnimSets.AllMeleeAnimations[animId] then
+								isAnyMelee = true
+							end
+							if AnimSets.CounterAnimations[animId] and inWindow then
+								shouldCnt = true
+							end
+							if AnimSets.BlockDisableAnimations[animId] then
+								blockDisabled = true
 							end
 						end
-
-						if AnimSets.MeleeAnimations[s] then
-							lastMeleeTimestamps[r] = tick()
-						end
-
-						if lastMeleeTimestamps[r] and tick() - lastMeleeTimestamps[r] <= 0.25 then
-							v = true
-						end
-
-						if AnimSets.AllMeleeAnimations[s] then
-							f = true
-						end
-
-						if AnimSets.CounterAnimations[s] and y then
-							m = true
-						end
-
-						if AnimSets.BlockDisableAnimations[s] then
-							L = true
-						end
-					end
-				end
-
-				if ((activeBlockTargets[r]) or (getgenv().autopunish and not getgenv().AutoBlock)) and Players.LocalPlayer.Character.HumanoidRootPart:FindFirstChild("BlockHit") and not L and not r.Character.HumanoidRootPart:FindFirstChild("GrabWeld") then
-					lastBlockHitTime = tick()
-
-					if not getgenv().autopunish then
-						Services.BlockService.RE.Deactivated:FireServer()
 					end
 
-					if getgenv().autopunish and E <= 11 then
-						Services.BlockService.RE.Deactivated:FireServer()
+					if ((activeBlockTargets[enemyPlr]) or (autoPunishOn and not autoBlockOn)) and hasBlockHit and not blockDisabled and not enemyHRP:FindFirstChild("GrabWeld") then
+						lastBlockHitTime = nowTick
+						if not autoPunishOn then
+							Services.BlockService.RE.Deactivated:FireServer()
+						end
+						if autoPunishOn and dist <= 11 and not hasIFrame(enemyChar) then
+							Services.BlockService.RE.Deactivated:FireServer()
+							local mvName = myChar:GetAttribute("Moveset")
+							if mvName == "Mahoraga" then
+								Services.MahoragaService.RE.Activated:FireServer(false)
+							elseif mvName and Services:FindFirstChild(mvName .. "Service") then
+								Services[mvName .. "Service"].RE.Activated:FireServer(false)
+							end
+						end
+					end
 
-						local a = Players.LocalPlayer.Character:GetAttribute("Moveset")
+					local notRag = enemyChar:GetAttribute("Ragdoll") == 0
+					local enemyLookDot = enemyHRP.CFrame.LookVector:Dot((myPos - enemyHRP.Position).Unit)
+					local wantCounter = autoCounterOn and dist <= autoCounterRange and shouldCnt and notRag and enemyLookDot > 0.7
+					local wantBlock = (autoBlockOn or autoPunishOn) and dist <= autoBlockRange and (shouldBlk or recentMelee) and notRag and (not targetOnly or dist <= 18 or enemyLookDot > 0.4)
 
-						if a == "Mahoraga" then
+					if wantCounter and not activeCounterTargets[enemyPlr] and not onCounterCd then
+						activeCounterTargets[enemyPlr] = true
+						if not ((mySetAssets and mySetAssets:FindFirstChild("Convergence")) or myHRP:FindFirstChild("JackpotAura")) then
+							Services.HakariService.RE.RightActivated:FireServer()
+							if myMoveset then
+								Services.SupernovaService.RE.Activated:FireServer(myMoveset:FindFirstChild("Supernova"))
+							end
+						end
+						if myMoveset then
+							Services.ManjiKickService.RE.Activated:FireServer(myMoveset:FindFirstChild("Manji Kick"))
+							Services.HeadSplitterService.RE.Activated:FireServer(myMoveset:FindFirstChild("Head Splitter"))
+						end
+						if lp:GetAttribute("Ultimate") == 100 then
+							Services.NaoyaService.RE.Ultimate:FireServer()
+							Services.CharlesService.RE.Ultimate:FireServer()
+						elseif myMoveset then
+							Services.EyeCatchService.RE.Activated:FireServer(myMoveset:FindFirstChild("Eye Catching"))
+						end
+						if myMoveset then
+							Services.AdaptationService.RE.Activated:FireServer(myMoveset:FindFirstChild("Adaptation"))
+						end
+						if isMakora then
 							Services.MahoragaService.RE.Activated:FireServer(false)
-						else
-							Services[a .. "Service"].RE.Activated:FireServer(false)
 						end
-					end
-				end
-
-				local a = getgenv().AutoCounter and E <= getgenv().AutoCounterRange and m and r.Character:GetAttribute("Ragdoll") == 0 and r.Character.HumanoidRootPart.CFrame.LookVector:Dot((Players.LocalPlayer.Character.HumanoidRootPart.Position - r.Character.HumanoidRootPart.Position).Unit) > 0.7
-				local N = (getgenv().AutoBlock or getgenv().autopunish) and E <= getgenv().AutoBlockRange and (_ or v) and r.Character:GetAttribute("Ragdoll") == 0 and (not getgenv().AutoBlockTargetOnly or E <= 18 or r.Character.HumanoidRootPart.CFrame.LookVector:Dot((Players.LocalPlayer.Character.HumanoidRootPart.Position - r.Character.HumanoidRootPart.Position).Unit) > 0.4)
-				local Q = Players.LocalPlayer.Character:GetAttribute("Makora") == 2
-
-				if a and not activeCounterTargets[r] and not q then
-					activeCounterTargets[r] = true
-
-					if not (Players.LocalPlayer.Character.SetAssets:FindFirstChild("Convergence") or Players.LocalPlayer.Character.HumanoidRootPart:FindFirstChild("JackpotAura")) then
-						Services.HakariService.RE.RightActivated:FireServer()
-						Services.SupernovaService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Supernova"))
-					end
-
-					Services.ManjiKickService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Manji Kick"))
-					Services.HeadSplitterService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Head Splitter"))
-
-					if Players.LocalPlayer:GetAttribute("Ultimate") == 100 then
-						Services.NaoyaService.RE.Ultimate:FireServer()
-						Services.CharlesService.RE.Ultimate:FireServer()
-					else
-						Services.EyeCatchService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Eye Catching"))
-					end
-
-					Services.AdaptationService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Adaptation"))
-
-					if Q then
-						Services.MahoragaService.RE.Activated:FireServer(false)
-					end
-
-					if Players.LocalPlayer.Character.Info:FindFirstChild("Sword") then
-						if not f then
-							task.wait(0.155)
+						if hasSword then
+							task.spawn(function()
+								if not isAnyMelee then task.wait(0.155) end
+								Services.BlockService.RE.Activated:FireServer()
+								task.wait()
+								Services.BlockService.RE.Deactivated:FireServer()
+							end)
 						end
+					elseif not wantCounter and activeCounterTargets[enemyPlr] then
+						activeCounterTargets[enemyPlr] = nil
+					end
 
+					if autoBlockOn and wantBlock and not isMakora and not hasSword and not activeBlockTargets[enemyPlr] then
+						activeBlockTargets[enemyPlr] = true
 						Services.BlockService.RE.Activated:FireServer()
-						task.wait()
+					elseif (not wantBlock or not autoBlockOn) and activeBlockTargets[enemyPlr] then
+						activeBlockTargets[enemyPlr] = nil
 						Services.BlockService.RE.Deactivated:FireServer()
 					end
-				elseif not a and activeCounterTargets[r] then
-					activeCounterTargets[r] = nil
-				end
 
-				if getgenv().AutoBlock and N and not Q and not Players.LocalPlayer.Character.Info:FindFirstChild("Sword") and not activeBlockTargets[r] then
-					activeBlockTargets[r] = true
-					Services.BlockService.RE.Activated:FireServer()
-				elseif (not N or not getgenv().AutoBlock) and activeBlockTargets[r] then
-					activeBlockTargets[r] = nil
-					Services.BlockService.RE.Deactivated:FireServer()
-				end
-
-				local q = Players.LocalPlayer.Character.HumanoidRootPart:FindFirstChild("Feint")
-
-				local function a(N)
-					local r = N:FindFirstChild("Ring")
-
-					if not r or not r:IsA("ParticleEmitter") then
-						return false
-					end
-
-					for N, N in ipairs(r.Color.Keypoints) do
-						if N.Value.R >= 0.9 and N.Value.G >= 0.9 and N.Value.B >= 0.9 then
-							return true
-						end
-					end
-
-					return false
-				end
-				local function N(r)
-					local Q = r:FindFirstChild("Ring")
-
-					if not Q or not Q:IsA("ParticleEmitter") then
-						return false
-					end
-
-					for r, r in ipairs(Q.Color.Keypoints) do
-						for Q, Q in ipairs({ 0, 0.333333, 0.666667, 1 }) do
-							if math.abs(r.Value.R - Q) < 0.01 or math.abs(r.Value.G - Q) < 0.01 or math.abs(r.Value.B - Q) < 0.01 then
-								return true
+					if getgenv().CFrameStare and activeBlockTargets[enemyPlr] and not myHRP:FindFirstChild("GrabWeld") then
+						local myRag = myChar:GetAttribute("Ragdoll")
+						if not (type(myRag) == "number" and myRag > 0) and not (myInfo and myInfo:FindFirstChild("Stun")) then
+							local lookAtPos = Vector3.new(enemyHRP.Position.X, myPos.Y, enemyHRP.Position.Z)
+							if (lookAtPos - myPos).Magnitude > 0.25 then
+								local desiredCF = CFrame.lookAt(myPos, lookAtPos)
+								myHRP.CFrame = myHRP.CFrame:Lerp(desiredCF, 0.35)
 							end
 						end
 					end
 
-					return false
-				end
-
-				if (getgenv().AutoBlock or getgenv().AutoCounter) and q then
-					local r = a(q)
-					local a = N(q)
-
-					if not feintBlockActive then
-						feintBlockActive = true
-
-						if getgenv().AutoCounter and a and not r then
-							if not Players.LocalPlayer.Character.SetAssets:FindFirstChild("Convergence") then
-								Services.SupernovaService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Supernova"))
+					if autoDodgeOn and notRag and dist <= (getgenv().AutoDodgeRange or 16) and (nowTick - lastAutoDodgeTime) >= 1.65 then
+						local enemyInfo = enemyChar:FindFirstChild("Info")
+						local isDomainWindup = enemyInfo and enemyInfo:FindFirstChild("DomainData") ~= nil
+						if (blockDisabled and enemyLookDot > 0.35) or isDomainWindup then
+							local myRag = myChar:GetAttribute("Ragdoll")
+							local canDash = not (type(myRag) == "number" and myRag > 0)
+								and not (myInfo and (myInfo:FindFirstChild("Stun") or myInfo:FindFirstChild("Knockback") or myInfo:FindFirstChild("NoDash") or myInfo:FindFirstChild("InSkill")))
+							if canDash then
+								lastAutoDodgeTime = nowTick
+								if activeBlockTargets[enemyPlr] then
+									activeBlockTargets[enemyPlr] = nil
+									pcall(function() Services.BlockService.RE.Deactivated:FireServer() end)
+								end
+								local dodgeSide = pickSafeDodgeSide(myHRP, enemyHRP)
+								pcall(function()
+									if cachedMoveCtrl and cachedMoveCtrl.Dash then
+										cachedMoveCtrl:Dash(lp, myChar, dodgeSide)
+									end
+									Services.MovementService.RE.Dash:FireServer(dodgeSide)
+								end)
 							end
-
-							Services.ManjiKickService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Manji Kick"))
-							Services.HeadSplitterService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Head Splitter"))
-							Services.EyeCatchService.RE.Activated:FireServer(Players.LocalPlayer.Character.Moveset:FindFirstChild("Eye Catching"))
-						end
-
-						if getgenv().AutoBlock and not r then
-							Services.BlockService.RE.Activated:FireServer()
 						end
 					end
-				else
-					if feintBlockActive then
+
+					if (autoBlockOn or autoCounterOn) and feintInst then
+						local isWhite = isFeintWhiteRing(feintInst)
+						local isCounterColor = isFeintCounterRing(feintInst)
+						if not feintBlockActive then
+							feintBlockActive = true
+							if autoCounterOn and isCounterColor and not isWhite and myMoveset then
+								if not (mySetAssets and mySetAssets:FindFirstChild("Convergence")) then
+									Services.SupernovaService.RE.Activated:FireServer(myMoveset:FindFirstChild("Supernova"))
+								end
+								Services.ManjiKickService.RE.Activated:FireServer(myMoveset:FindFirstChild("Manji Kick"))
+								Services.HeadSplitterService.RE.Activated:FireServer(myMoveset:FindFirstChild("Head Splitter"))
+								Services.EyeCatchService.RE.Activated:FireServer(myMoveset:FindFirstChild("Eye Catching"))
+							end
+							if autoBlockOn and not isWhite then
+								Services.BlockService.RE.Activated:FireServer()
+							end
+						end
+					elseif feintBlockActive then
 						feintBlockActive = false
 						Services.BlockService.RE.Deactivated:FireServer()
 					end
 				end
 			end
 		end
+	end
+
+	__NS_REG(function()
+		if autoCombatConn then autoCombatConn:Disconnect(); autoCombatConn = nil end
 	end)
+
+	local function syncAutoCombatLoop()
+		local need = getgenv().AutoBlock or getgenv().AutoCounter or getgenv().autopunish or getgenv().AutoDodge
+		if need and not autoCombatConn then
+			autoCombatConn = RunService.Heartbeat:Connect(autoCombatStep)
+		elseif not need and autoCombatConn then
+			autoCombatConn:Disconnect()
+			autoCombatConn = nil
+			if totalityBlockActive or bulletBlockActive or feintBlockActive or projActive then
+				totalityBlockActive = false
+				bulletBlockActive = false
+				feintBlockActive = false
+				projActive = false
+				trackedBullets = nil
+				pcall(function() Services.BlockService.RE.Deactivated:FireServer() end)
+			end
+			table.clear(activeBlockTargets)
+			table.clear(activeCounterTargets)
+		end
+	end
 
 	local autoBlockEnabled = false
 
 	Auto:AddToggleKeybind("Auto Block", false, Enum.KeyCode.K, function(on)
 		autoBlockEnabled = on
 		getgenv().AutoBlock = on
+		syncAutoCombatLoop()
 	end)
 	Auto:AddToggle("Auto Punish", false, function(autoPunishOn)
 		getgenv().autopunish = autoPunishOn
+		syncAutoCombatLoop()
 	end)
 	Auto:AddSlider("Auto Block Range", 2, 30, getgenv().AutoBlockRange, function(blockRange)
 		getgenv().AutoBlockRange = blockRange
 	end)
 	Auto:AddToggle("Auto Counter", false, function(autoCounterOn)
 		getgenv().AutoCounter = autoCounterOn
+		syncAutoCombatLoop()
 	end)
 	Auto:AddSlider("Auto Counter Range", 2, 30, getgenv().AutoCounterRange, function(counterRange)
 		getgenv().AutoCounterRange = counterRange
@@ -4498,46 +3051,16 @@ do
 	Auto:AddToggle("Only Block Attacker", false, function(p)
 		getgenv().AutoBlockTargetOnly = p
 	end)
-	do
-		local RS2 = game:GetService("RunService")
-		local LP2 = game:GetService("Players").LocalPlayer
-		local PROJ_RADIUS = 40
-		local projActive = false
-		local function posOf(inst)
-			if inst:IsA("BasePart") then return inst.Position end
-			local ok, cf = pcall(function() return inst:GetPivot() end)
-			if ok then return cf.Position end
-			local bp = inst:FindFirstChildWhichIsA("BasePart", true)
-			return bp and bp.Position
-		end
-		RS2.Heartbeat:Connect(function()
-			local want = false
-			if getgenv().AutoBlock and getgenv().AutoBlockTargetOnly then
-				local char = LP2.Character
-				local myHRP = char and char:FindFirstChild("HumanoidRootPart")
-				local folder = workspace:FindFirstChild("Bullets")
-				if myHRP and folder then
-					local myName = LP2.Name
-					for _, b in ipairs(folder:GetChildren()) do
-						if b:GetAttribute("Owner") ~= myName then
-							local pos = posOf(b)
-							if pos and (myHRP.Position - pos).Magnitude <= PROJ_RADIUS then
-								want = true
-								break
-							end
-						end
-					end
-				end
-			end
-			if want and not projActive then
-				projActive = true
-				pcall(function() Services.BlockService.RE.Activated:FireServer() end)
-			elseif not want and projActive then
-				projActive = false
-				pcall(function() Services.BlockService.RE.Deactivated:FireServer() end)
-			end
-		end)
-	end
+	Auto:AddToggle("Face Attacker (Smooth)", false, function(on)
+		getgenv().CFrameStare = on
+	end)
+	Auto:AddToggle("Auto Dodge (Unblockables)", false, function(on)
+		getgenv().AutoDodge = on
+		syncAutoCombatLoop()
+	end)
+	Auto:AddSlider("Auto Dodge Range", 6, 30, getgenv().AutoDodgeRange, function(v)
+		getgenv().AutoDodgeRange = v
+	end)
 	Auto:AddSection("Auto Legit")
 
 	if workspace.Map.Core:FindFirstChild("SnowPiles") then
@@ -4597,10 +3120,18 @@ do
 
     do
 		getgenv().__TBOP_chainTargets = getgenv().__TBOP_chainTargets or { "Players", "Dummy" }
+		getgenv().__TBOP_chainMaxSpeed = getgenv().__TBOP_chainMaxSpeed or 95
+		getgenv().__TBOP_chainCamSmooth = getgenv().__TBOP_chainCamSmooth or 20
 
 		local tbopChainLookToken = 0
 		local tbopChainLookActive = false
 		local tbopSavedRotType = nil
+		local tbopLastRearSign = 1
+		local tbopLastRearAngle = 0
+		local tbopLastRearDist = 3.6
+		local tbopActiveDashConn = nil
+		local tbopActiveDashBV = nil
+		local tbopActiveDashAnim = nil
 
 		local function TBOP_hasChainTarget(option)
 			local sel = getgenv().__TBOP_chainTargets
@@ -4613,22 +3144,99 @@ do
 			return table.find(sel, option) ~= nil
 		end
 
+		local function TBOP_isTargetDown(char)
+			if not (char and char.Parent) then
+				return true
+			end
+			if char:GetAttribute("Dead") then
+				return true
+			end
+			local rag = char:GetAttribute("Ragdoll")
+			if type(rag) == "number" then
+				if rag > 0 then return true end
+			elseif rag == true then
+				return true
+			end
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			if not hum or hum.Health <= 0 then
+				return true
+			end
+			if hum.PlatformStand or hum.Sit then
+				return true
+			end
+			local st = hum:GetState()
+			if st == Enum.HumanoidStateType.Ragdoll
+				or st == Enum.HumanoidStateType.FallingDown
+				or st == Enum.HumanoidStateType.PlatformStanding
+				or st == Enum.HumanoidStateType.Physics then
+				return true
+			end
+			return false
+		end
+
+		local function TBOP_wrapAngle(a)
+			return math.atan2(math.sin(a), math.cos(a))
+		end
+
+		local function TBOP_flatUnit(vec, fallback)
+			local f = Vector3.new(vec.X, 0, vec.Z)
+			if f.Magnitude > 0.001 then
+				return f.Unit
+			end
+			return fallback or Vector3.new(0, 0, -1)
+		end
+
+		local function TBOP_stopActiveDash()
+			if tbopActiveDashConn then
+				pcall(function() tbopActiveDashConn:Disconnect() end)
+				tbopActiveDashConn = nil
+			end
+			if tbopActiveDashBV and tbopActiveDashBV.Parent then
+				pcall(function() tbopActiveDashBV:Destroy() end)
+			end
+			tbopActiveDashBV = nil
+			if tbopActiveDashAnim then
+				pcall(function() tbopActiveDashAnim:Stop(0.10) end)
+				tbopActiveDashAnim = nil
+			end
+		end
+
+		local function TBOP_syncRotationType()
+			if not isLockedOn and not isGameShiftLocked() then
+				pcall(function()
+					UserSettings().GameSettings.RotationType = Enum.RotationType.MovementRelative
+				end)
+			end
+		end
+
 		local function TBOP_stopChainLook()
 			tbopChainLookToken += 1
-			if not tbopChainLookActive then
-				return
-			end
-			tbopChainLookActive = false
-			pcall(function()
-				RunService:UnbindFromRenderStep("TBOP_ChainLook")
-			end)
-			if tbopSavedRotType ~= nil and not isLockedOn then
+			if tbopChainLookActive then
+				tbopChainLookActive = false
 				pcall(function()
-					UserSettings().GameSettings.RotationType = tbopSavedRotType
+					RunService:UnbindFromRenderStep("TBOP_ChainLook")
 				end)
 			end
 			tbopSavedRotType = nil
+			TBOP_syncRotationType()
 		end
+
+		TBOP_syncRotationType()
+
+		__NS_REG(function()
+			TBOP_stopActiveDash()
+			TBOP_stopChainLook()
+			if _G.BLACKFLASHCHAIN then
+				for _, v in ipairs(_G.BLACKFLASHCHAIN) do
+					pcall(function() v:Disconnect() end)
+				end
+				table.clear(_G.BLACKFLASHCHAIN)
+			end
+			if _G.BLACKFLASHCHAIN_CHARCONN then
+				pcall(function() _G.BLACKFLASHCHAIN_CHARCONN:Disconnect() end)
+				_G.BLACKFLASHCHAIN_CHARCONN = nil
+			end
+		end)
 
 		local function TBOP_startChainLook(targetHRP, track)
 			if not (targetHRP and targetHRP.Parent) then
@@ -4637,44 +3245,146 @@ do
 			tbopChainLookToken += 1
 			local myToken = tbopChainLookToken
 			local startTime = os.clock()
-
-			if not tbopChainLookActive then
-				pcall(function()
-					tbopSavedRotType = UserSettings().GameSettings.RotationType
-				end)
-			end
-			pcall(function()
-				UserSettings().GameSettings.RotationType = Enum.RotationType.CameraRelative
-			end)
+			local yawJitterRad = math.rad((math.random() * 2 - 1) * 3.5)
+			local pitchOffsetRad = math.rad((math.random() * 2 - 1) * 2.0)
+			local turnSpeed = (getgenv().__TBOP_chainCamSmooth or 20) * (0.92 + math.random() * 0.16)
 
 			tbopChainLookActive = true
 			pcall(function()
 				RunService:UnbindFromRenderStep("TBOP_ChainLook")
 			end)
 
-			RunService:BindToRenderStep("TBOP_ChainLook", Enum.RenderPriority.Camera.Value + 1, function()
+			local camInit = workspace.CurrentCamera
+			local initPitch, initYaw = 0, 0
+			if camInit then
+				initPitch, initYaw = camInit.CFrame:ToEulerAnglesYXZ()
+			end
+			local smoothYaw = initYaw
+			local smoothPitch = math.clamp(initPitch, -0.42, 0.18)
+
+			RunService:BindToRenderStep("TBOP_ChainLook", Enum.RenderPriority.Camera.Value + 2, function(dt)
 				if myToken ~= tbopChainLookToken then
 					return
 				end
+				local myChar = Players.LocalPlayer.Character
+				local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
 				local targetChar = targetHRP and targetHRP.Parent
 				local targetHum = targetChar and targetChar:FindFirstChildOfClass("Humanoid")
-				if (os.clock() - startTime) > 0.8
+				if (os.clock() - startTime) > 0.68
 					or (track and not track.IsPlaying)
-					or not (targetHRP and targetChar and targetHum and targetHum.Health > 0 and not targetChar:GetAttribute("Dead")) then
+					or not (myHRP and targetHRP and targetChar and targetHum)
+					or TBOP_isTargetDown(targetChar) then
 					TBOP_stopChainLook()
 					return
 				end
 
 				local cam = workspace.CurrentCamera
-				if cam then
-					local camPos = cam.CFrame.Position
-					local targetPos = targetHRP.Position
-					if (targetPos - camPos).Magnitude > 1 then
-						local desired = CFrame.lookAt(camPos, targetPos)
-						cam.CFrame = CFrame.new(camPos) * cam.CFrame.Rotation:Lerp(desired.Rotation, 0.85)
+				if not cam then return end
+
+				local toTarget = targetHRP.Position - myHRP.Position
+				local flatVec = Vector3.new(toTarget.X, 0, toTarget.Z)
+				if flatVec.Magnitude <= 0.45 then return end
+
+				local flatDir = flatVec.Unit
+				local desiredYaw = math.atan2(-flatDir.X, -flatDir.Z) + yawJitterRad
+				local desiredPitch = math.clamp(initPitch + pitchOffsetRad, -0.38, 0.14)
+
+				local cdt = math.clamp(dt, 0.0001, 0.08)
+				local alpha = 1 - math.exp(-turnSpeed * cdt)
+				local yawStep = TBOP_wrapAngle(desiredYaw - smoothYaw) * alpha
+				local maxStep = math.rad(820 + turnSpeed * 42) * cdt
+				yawStep = math.clamp(yawStep, -maxStep, maxStep)
+				smoothYaw = TBOP_wrapAngle(smoothYaw + yawStep)
+				smoothPitch = smoothPitch + (desiredPitch - smoothPitch) * math.min(alpha, 0.35)
+
+				local focusPos = cam.Focus.Position
+				local zoomDist = math.clamp((cam.CFrame.Position - focusPos).Magnitude, 4, 24)
+				local newRot = CFrame.fromEulerAnglesYXZ(smoothPitch, smoothYaw, 0)
+				local desiredCamPos = focusPos - newRot.LookVector * zoomDist
+
+				if _G.MapParams then
+					local camRay = workspace:Raycast(focusPos, desiredCamPos - focusPos, _G.MapParams)
+					if camRay then
+						local safeDist = math.max(1.5, (camRay.Position - focusPos).Magnitude - 0.6)
+						desiredCamPos = focusPos - newRot.LookVector * safeDist
+					end
+				end
+
+				cam.CFrame = CFrame.new(desiredCamPos) * newRot
+
+				if not isGameShiftLocked() and not myHRP:FindFirstChild("GrabWeld") then
+					local myRag = myChar:GetAttribute("Ragdoll")
+					if not (type(myRag) == "number" and myRag > 0) then
+						local curPos = myHRP.Position
+						local facePos = Vector3.new(targetHRP.Position.X, curPos.Y, targetHRP.Position.Z)
+						if (facePos - curPos).Magnitude > 0.35 then
+							local bodyAlpha = 1 - math.exp(-(turnSpeed * 1.25) * cdt)
+							myHRP.CFrame = myHRP.CFrame:Lerp(CFrame.lookAt(curPos, facePos), bodyAlpha)
+						end
 					end
 				end
 			end)
+		end
+
+		local function TBOP_pickDynamicRearSpot(targetHRP, myPos)
+			local targetPos = targetHRP.Position
+			local rearBase = TBOP_flatUnit(-targetHRP.CFrame.LookVector, TBOP_flatUnit(myPos - targetPos, Vector3.new(0, 0, 1)))
+			local rightBase = TBOP_flatUnit(targetHRP.CFrame.RightVector, Vector3.new(1, 0, 0))
+
+			local sideDot = rightBase:Dot(myPos - targetPos)
+			local preferredSign
+			if math.abs(sideDot) > 1.4 then
+				preferredSign = (sideDot >= 0) and 1 or -1
+			else
+				preferredSign = (math.random() < 0.78) and -tbopLastRearSign or tbopLastRearSign
+			end
+
+			local baseDist = 3.00 + math.random() * 1.35
+			if math.abs(baseDist - tbopLastRearDist) < 0.40 then
+				baseDist = (tbopLastRearDist > 3.65) and (3.00 + math.random() * 0.45) or (3.85 + math.random() * 0.45)
+			end
+
+			local baseAngleMag = 6 + math.random() * 18
+			local baseAngle = baseAngleMag * preferredSign
+			if math.abs(baseAngle - tbopLastRearAngle) < 10 then
+				baseAngle = -baseAngle
+				preferredSign = -preferredSign
+			end
+
+			local candidates = {
+				{ angle = baseAngle, dist = baseDist, sign = preferredSign },
+				{ angle = -baseAngle, dist = baseDist, sign = -preferredSign },
+				{ angle = 28 * preferredSign, dist = math.min(baseDist, 3.8), sign = preferredSign },
+				{ angle = -28 * preferredSign, dist = math.min(baseDist, 3.8), sign = -preferredSign },
+				{ angle = 0, dist = 3.1, sign = preferredSign },
+			}
+
+			local chosenAngle = baseAngle
+			local chosenDist = baseDist
+			local chosenSign = preferredSign
+
+			if _G.MapParams then
+				for _, cand in ipairs(candidates) do
+					local dir = (CFrame.Angles(0, math.rad(cand.angle), 0) * rearBase)
+					local hit = workspace:Raycast(targetPos, dir * (cand.dist + 1.2), _G.MapParams)
+					if not hit then
+						chosenAngle = cand.angle
+						chosenDist = cand.dist
+						chosenSign = cand.sign
+						break
+					elseif (hit.Position - targetPos).Magnitude >= 2.7 then
+						chosenAngle = cand.angle
+						chosenDist = math.max(2.4, (hit.Position - targetPos).Magnitude - 1.1)
+						chosenSign = cand.sign
+						break
+					end
+				end
+			end
+
+			tbopLastRearSign = chosenSign
+			tbopLastRearAngle = chosenAngle
+			tbopLastRearDist = chosenDist
+			return chosenAngle, chosenDist, chosenSign
 		end
 
 		Auto:AddToggle("Auto BlackFlash Chain", false, function(bfChainOn)
@@ -4697,21 +3407,19 @@ do
 						end
 
 						local function findNearestChainTarget()
-							local HumanoidRootPart = game.Players.LocalPlayer.Character and game.Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-
+							local HumanoidRootPart = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
 							if not HumanoidRootPart then
 								return
 							end
 
 							local bestTargetHRP
-							local maxChainRange = 32 
+							local maxChainRange = 30
 
 							if TBOP_hasChainTarget("Players") then
-								for _, v in ipairs(game.Players:GetPlayers()) do
-									if v ~= game.Players.LocalPlayer and v.Character and not v.Character:GetAttribute("Dead") then
+								for _, v in ipairs(Players:GetPlayers()) do
+									if v ~= Players.LocalPlayer and v.Character and not TBOP_isTargetDown(v.Character) then
 										local HumanoidRootPart2 = v.Character:FindFirstChild("HumanoidRootPart")
-										local hum2 = v.Character:FindFirstChildOfClass("Humanoid")
-										if HumanoidRootPart2 and hum2 and hum2.Health > 0 then
+										if HumanoidRootPart2 then
 											local Magnitude = (HumanoidRootPart2.Position - HumanoidRootPart.Position).Magnitude
 											if Magnitude < maxChainRange then
 												maxChainRange = Magnitude
@@ -4726,14 +3434,13 @@ do
 								local chars = workspace:FindFirstChild("Characters")
 								if chars then
 									for _, child in ipairs(chars:GetChildren()) do
-										if child ~= game.Players.LocalPlayer.Character
+										if child ~= Players.LocalPlayer.Character
 											and Players:GetPlayerFromCharacter(child) == nil
 											and string.find(string.lower(child.Name), "dummy", 1, true) ~= nil
-											and not child:GetAttribute("Dead")
-											and not child:GetAttribute("NoProcess") then
+											and not child:GetAttribute("NoProcess")
+											and not TBOP_isTargetDown(child) then
 											local HumanoidRootPart2 = child:FindFirstChild("HumanoidRootPart")
-											local hum2 = child:FindFirstChildOfClass("Humanoid")
-											if HumanoidRootPart2 and hum2 and hum2.Health > 0 then
+											if HumanoidRootPart2 then
 												local Magnitude = (HumanoidRootPart2.Position - HumanoidRootPart.Position).Magnitude
 												if Magnitude < maxChainRange then
 													maxChainRange = Magnitude
@@ -4748,170 +3455,393 @@ do
 							return bestTargetHRP
 						end
 
-						local myChar = game.Players.LocalPlayer.Character
+						local myChar = Players.LocalPlayer.Character
 						local HumanoidRootPart = myChar and myChar:FindFirstChild("HumanoidRootPart")
+						local myHum = myChar and myChar:FindFirstChildOfClass("Humanoid")
 						local chainTargetHRP = findNearestChainTarget()
 
-						if not chainTargetHRP or not HumanoidRootPart then
+						if not (chainTargetHRP and HumanoidRootPart and myHum) then
 							return
 						end
 
 						TBOP_startChainLook(chainTargetHRP, bfAnimTrack)
 
 						local deltaToMe = HumanoidRootPart.Position - chainTargetHRP.Position
-						local distToTarget = deltaToMe.Magnitude
-						local facingDot = distToTarget > 0.05 and chainTargetHRP.CFrame.LookVector:Dot(deltaToMe.Unit) or 0
-						local needHop = (facingDot >= -0.6) or (distToTarget > 6.5)
+						local flatDistToTarget = Vector3.new(deltaToMe.X, 0, deltaToMe.Z).Magnitude
+						local flatLook = TBOP_flatUnit(chainTargetHRP.CFrame.LookVector, Vector3.new(0, 0, -1))
+						local facingDot = flatDistToTarget > 0.05 and flatLook:Dot(TBOP_flatUnit(deltaToMe, flatLook)) or 0
+						local needReposition = (facingDot >= -0.62) or (flatDistToTarget > 5.8)
 
-						if needHop then
-							if not HumanoidRootPart:FindFirstChild("Feint") then
-								getgenv().AutoFeintTiming = getgenv().AutoFeintTiming or 0.24
+						if not needReposition or HumanoidRootPart:FindFirstChild("Feint") then
+							return
+						end
 
-								local feintConn
+						getgenv().AutoFeintTiming = getgenv().AutoFeintTiming or 0.24
+						local feintConn
+						feintConn = RunService.RenderStepped:Connect(function()
+							if not bfAnimTrack.IsPlaying or not getgenv().AutoFeint or not HumanoidRootPart.Parent then
+								feintConn:Disconnect()
+								return
+							end
+							if getgenv().AutoFeint and bfAnimTrack.TimePosition >= getgenv().AutoFeintTiming and chainTargetHRP and chainTargetHRP.Parent then
+								local d = HumanoidRootPart.Position - chainTargetHRP.Position
+								if d.Magnitude > 0.05 and chainTargetHRP.CFrame.LookVector:Dot(d.Unit) > -0.7 then
+									pcall(function()
+										Services.ItadoriService.RE.RightActivated:FireServer()
+									end)
+								end
+							end
+						end)
 
-								feintConn = game:GetService("RunService").RenderStepped:Connect(function()
-									if not bfAnimTrack.IsPlaying or not getgenv().AutoFeint or not HumanoidRootPart.Parent then
-										feintConn:Disconnect()
-										return
-									end
+						local startHp = myHum.Health
 
-									if getgenv().AutoFeint then
-										local TimePosition = bfAnimTrack.TimePosition
+						task.spawn(function()
+							task.wait(0.010 + math.random() * 0.014)
+							if not (bfAnimTrack.IsPlaying and HumanoidRootPart.Parent and chainTargetHRP.Parent)
+								or TBOP_isTargetDown(chainTargetHRP.Parent) then
+								TBOP_stopChainLook()
+								return
+							end
+							local myInfo = myChar:FindFirstChild("Info")
+							local myRag = myChar:GetAttribute("Ragdoll")
+							if (type(myRag) == "number" and myRag > 0)
+								or (myInfo and myInfo:FindFirstChild("Knockback"))
+								or (myHum.Health < startHp - 0.5) then
+								return
+							end
 
-										if getgenv().AutoFeintTiming <= TimePosition and chainTargetHRP and chainTargetHRP.Parent then
-											local d = HumanoidRootPart.Position - chainTargetHRP.Position
-											if d.Magnitude > 0.05 and chainTargetHRP.CFrame.LookVector:Dot(d.Unit) > -0.7 then
-												game:GetService("ReplicatedStorage"):WaitForChild("Knit"):WaitForChild("Knit"):WaitForChild("Services"):WaitForChild("ItadoriService"):WaitForChild("RE"):WaitForChild("RightActivated"):FireServer()
+							TBOP_stopActiveDash()
+
+							local mode = _G.ChainMethod or "Dynamic"
+							local rearAngleDeg, rearDist, chosenSign = TBOP_pickDynamicRearSpot(chainTargetHRP, HumanoidRootPart.Position)
+
+							local tPos0 = chainTargetHRP.Position
+							local myPos0 = HumanoidRootPart.Position
+							local maxSpdCap = math.clamp(getgenv().__TBOP_chainMaxSpeed or 95, 50, 180)
+
+							local ceilingClear = 8.0
+							if _G.MapParams then
+								local upHit = workspace:Raycast(tPos0, Vector3.new(0, 8.0, 0), _G.MapParams)
+								if upHit then
+									ceilingClear = (upHit.Position - tPos0).Y
+								end
+							end
+
+							local canOverheadHop = (facingDot > -0.35) and (flatDistToTarget <= 11.5) and (ceilingClear >= 4.6)
+							local useOverheadHop = canOverheadHop and (
+								(mode == "Hop")
+								or (mode == "Dynamic" and math.random() < 0.45)
+							)
+
+							local function computeRearGoalPos(centerPos, refY)
+								local rearDir = TBOP_flatUnit(-chainTargetHRP.CFrame.LookVector, Vector3.new(0, 0, 1))
+								local rotDir = (CFrame.Angles(0, math.rad(rearAngleDeg), 0) * rearDir)
+								return Vector3.new(centerPos.X + rotDir.X * rearDist, refY, centerPos.Z + rotDir.Z * rearDist)
+							end
+
+							local myTorso = myChar:FindFirstChild("Torso") or myChar:FindFirstChild("UpperTorso")
+							local function clearExistingBVs()
+								for _, holder in ipairs({ HumanoidRootPart, myTorso }) do
+									if holder then
+										for _, ch in ipairs(holder:GetChildren()) do
+											if ch:IsA("BodyVelocity") then
+												ch:Destroy()
 											end
 										end
 									end
+								end
+							end
+
+							if useOverheadHop then
+								local baseY = math.max(myPos0.Y, tPos0.Y)
+								local initGoal = computeRearGoalPos(tPos0, baseY)
+								local chordFlat = Vector3.new(initGoal.X - myPos0.X, 0, initGoal.Z - myPos0.Z)
+								local chordDist = chordFlat.Magnitude
+								if chordDist < 1.1 then return end
+
+								local peakHeight = math.clamp(5.2 + math.random() * 0.75, 4.6, math.max(4.6, ceilingClear - 1.2))
+								local lateralSign = chosenSign
+								local lateralOffset = (0.35 + math.random() * 0.65) * lateralSign
+								local chordDir = chordFlat.Unit
+								local sidePerp = Vector3.new(-chordDir.Z, 0, chordDir.X)
+
+								pcall(function()
+									local moveAnims = game:GetService("ReplicatedStorage").Animations.Misc.Movement
+									local jumpAnimObj = moveAnims:FindFirstChild("DashFront")
+									if jumpAnimObj then
+										local animTrack = myHum:LoadAnimation(jumpAnimObj)
+										animTrack.Priority = Enum.AnimationPriority.Movement
+										animTrack:Play(0.04, 1, 1.45 + math.random() * 0.25)
+										tbopActiveDashAnim = animTrack
+									end
+								end)
+								pcall(function()
+									local dashSfx = game:GetService("ReplicatedStorage").Sounds.Misc.Dash
+									local snd = dashSfx:Clone()
+									snd.Parent = HumanoidRootPart
+									snd:Play()
+									game:GetService("Debris"):AddItem(snd, 1.5)
+								end)
+								pcall(function()
+									Services.MovementService.RE.Dash:FireServer("Front", true)
 								end)
 
-								local clone = game.ReplicatedStorage.Utils.Misc.SmokeTrail:Clone()
+								clearExistingBVs()
 
-								clone.Parent = workspace.Effects
-								clone.CFrame = HumanoidRootPart.CFrame * CFrame.new(0, -3, 0)
-								game:GetService("Debris"):AddItem(clone, 1.6)
-								clone.Dash.Smoke.Enabled = true
-								clone.Dash.Smoke.Rate = 0
+								local estLen = math.sqrt(chordDist * chordDist + (peakHeight * 1.45) ^ 2)
+								local hopDuration = math.clamp(estLen / (maxSpdCap * 0.86), 0.14, 0.26) + (math.random() * 0.016 - 0.008)
 
-								local hit = workspace:Raycast(HumanoidRootPart.Position, Vector3.new(0, -HumanoidRootPart.Size.Y * 1.6, 0), _G.MapParams)
+								local bv = Instance.new("BodyVelocity")
+								bv.Name = "NS_ChainDash"
+								bv.MaxForce = Vector3.new(95000, 95000, 95000)
+								bv.P = 60000
+								bv.Parent = HumanoidRootPart
+								tbopActiveDashBV = bv
 
-								if hit then
-									clone.Position = hit.Position
-									clone.Dash.Smoke:Emit(15)
-								end
+								local dashStart = os.clock()
 
-								local Smoke
-								local connection3 = game:GetService("RunService").RenderStepped:Connect(function()
-									if not (HumanoidRootPart.Parent and clone.Parent) then
+								tbopActiveDashConn = RunService.Heartbeat:Connect(function()
+									local elapsed = os.clock() - dashStart
+									if elapsed >= hopDuration
+										or not (chainTargetHRP and chainTargetHRP.Parent and HumanoidRootPart.Parent and bv.Parent)
+										or TBOP_isTargetDown(chainTargetHRP.Parent)
+										or not bfAnimTrack.IsPlaying then
+										TBOP_stopActiveDash()
 										return
 									end
-									local hit2 = workspace:Raycast(HumanoidRootPart.Position, Vector3.new(0, -HumanoidRootPart.Size.Y * 1.6, 0), _G.MapParams)
+									local inf = myChar:FindFirstChild("Info")
+									local r = myChar:GetAttribute("Ragdoll")
+									if (type(r) == "number" and r > 0)
+										or (inf and inf:FindFirstChild("Knockback"))
+										or (myHum.Health < startHp - 0.5) then
+										TBOP_stopActiveDash()
+										return
+									end
 
-									if hit2 then
-										clone.Dash.Smoke.Enabled = true
-										clone.CFrame = HumanoidRootPart.CFrame + (hit2.Position - HumanoidRootPart.Position)
-										clone.Velocity = HumanoidRootPart.Velocity
+									local t = math.clamp(elapsed / hopDuration, 0, 1)
+									local ease = 0.80 * t + 0.20 * (0.5 - 0.5 * math.cos(math.pi * t))
+									local easeDeriv = 0.80 + 0.20 * (0.5 * math.pi * math.sin(math.pi * t))
 
-										if not Smoke then
-											Smoke = clone.Smoke
-											Smoke.Color = ColorSequence.new(hit2.Instance.Color)
-											Smoke.Enabled = true
-										elseif Smoke.Color.Keypoints[1].Value ~= hit2.Instance.Color then
-											Smoke.Enabled = false
-											Smoke = Smoke:Clone()
-											Smoke.Color = ColorSequence.new(hit2.Instance.Color)
-											Smoke.Enabled = true
-											Smoke.Parent = clone
-										end
+									local tVel = chainTargetHRP.AssemblyLinearVelocity
+									local leadSec = math.min((hopDuration - elapsed) * 0.50, 0.12)
+									local liveTargetCenter = Vector3.new(
+										chainTargetHRP.Position.X + math.clamp(tVel.X * leadSec, -3.5, 3.5),
+										chainTargetHRP.Position.Y,
+										chainTargetHRP.Position.Z + math.clamp(tVel.Z * leadSec, -3.5, 3.5)
+									)
+									local liveBaseY = math.max(baseY, liveTargetCenter.Y)
+									local liveGoal = computeRearGoalPos(liveTargetCenter, liveBaseY)
+
+									local lat = math.sin(math.pi * ease) * lateralOffset
+									local desiredX = myPos0.X + (liveGoal.X - myPos0.X) * ease + sidePerp.X * lat
+									local desiredZ = myPos0.Z + (liveGoal.Z - myPos0.Z) * ease + sidePerp.Z * lat
+									local desiredY = liveBaseY + 4 * peakHeight * t * (1 - t)
+
+									local curPos = HumanoidRootPart.Position
+									local errXZ = Vector3.new(desiredX - curPos.X, 0, desiredZ - curPos.Z)
+									local ffXZ = Vector3.new(
+										((liveGoal.X - myPos0.X) / hopDuration) * easeDeriv + tVel.X * 0.45,
+										0,
+										((liveGoal.Z - myPos0.Z) / hopDuration) * easeDeriv + tVel.Z * 0.45
+									)
+									local cmdXZ = ffXZ + errXZ * 15
+									local xzSpd = cmdXZ.Magnitude
+									if xzSpd > maxSpdCap then
+										cmdXZ = cmdXZ * (maxSpdCap / xzSpd)
+									end
+
+									local cmdY = 0
+									if t >= 0.86 or (t > 0.55 and curPos.Y <= liveBaseY + 0.65) then
+										bv.MaxForce = Vector3.new(95000, 0, 95000)
 									else
-										clone.Dash.Smoke.Enabled = false
+										local ffY = (4 * peakHeight / hopDuration) * (1 - 2 * t)
+										cmdY = math.clamp(ffY + (desiredY - curPos.Y) * 16, -maxSpdCap, maxSpdCap)
+									end
+									bv.Velocity = Vector3.new(cmdXZ.X, cmdY, cmdXZ.Z)
 
-										if Smoke then
-											Smoke.Enabled = false
+									if t >= 0.45 then
+										local faceTarget = Vector3.new(chainTargetHRP.Position.X, curPos.Y, chainTargetHRP.Position.Z)
+										if (faceTarget - curPos).Magnitude > 0.35 then
+											HumanoidRootPart.CFrame = HumanoidRootPart.CFrame:Lerp(CFrame.lookAt(curPos, faceTarget), 0.42)
+										end
+									end
+
+									if t >= 0.82 then
+										local remXZ = Vector3.new(liveGoal.X - curPos.X, 0, liveGoal.Z - curPos.Z).Magnitude
+										if remXZ <= 0.90 then
+											TBOP_stopActiveDash()
+											return
 										end
 									end
 								end)
-
-								task.delay(1, function()
-									if connection3 then
-										connection3:Disconnect()
-									end
-
-									if Smoke then
-										Smoke.Enabled = false
-									end
-
-									if clone.Parent then
-										clone.Dash.Smoke.Enabled = false
-									end
-								end)
-
-								local Sound = Instance.new("Sound", HumanoidRootPart)
-
-								Sound.SoundId = "rbxassetid://3929467229"
-								Sound.Volume = 3
-								Sound:Play()
-								game:GetService("Debris"):AddItem(Sound, 2)
-								local _dashSide = (HumanoidRootPart.CFrame.RightVector:Dot((chainTargetHRP.Position - HumanoidRootPart.Position)) >= 0) and "Right" or "Left"
-								game.ReplicatedStorage.Knit.Knit.Services.MovementService.RE.Dash:FireServer(_dashSide, true)
-
-								for _, child in ipairs(HumanoidRootPart:GetChildren()) do
-									if child:IsA("BodyVelocity") then
-										child:Destroy()
-									end
-								end
-
-								local hopDuration = (_G.ChainMethod == "Hop") and 0.27 or 0.20
-								local goalBackOffset = (_G.ChainMethod == "Side") and 5 or 4.5
-								local initGoal = (chainTargetHRP.Position - chainTargetHRP.CFrame.LookVector * goalBackOffset) - HumanoidRootPart.Position
-								local hopSpeed = math.clamp((initGoal.Magnitude / math.max(hopDuration - 0.03, 0.16)) + 10, 50.5, 115)
-
-								local BodyVelocity = Instance.new("BodyVelocity", HumanoidRootPart)
-
-								BodyVelocity.MaxForce = Vector3.new(100000, 100000, 100000)
-								BodyVelocity.P = 100000
-
-								local connection4 = game:GetService("RunService").RenderStepped:Connect(function()
-									if not (chainTargetHRP and chainTargetHRP.Parent and HumanoidRootPart.Parent and BodyVelocity.Parent) then
-										return
-									end
-									local goal = (chainTargetHRP.Position - chainTargetHRP.CFrame.LookVector * goalBackOffset) - HumanoidRootPart.Position
-									if goal.Magnitude <= 1.2 then
-										BodyVelocity.Velocity = Vector3.zero
-										return
-									end
-									if _G.ChainMethod == "Hop" then
-										local curDir = BodyVelocity.Velocity.Magnitude > 0.05 and BodyVelocity.Velocity.Unit or goal.Unit
-										local lerped = curDir:Lerp(goal.Unit, 0.25)
-										BodyVelocity.Velocity = (lerped.Magnitude > 0.05 and lerped.Unit or goal.Unit) * hopSpeed
-									elseif _G.ChainMethod == "Side" then
-										BodyVelocity.Velocity = goal.Unit * hopSpeed
-									end
-								end)
-
-								task.delay(hopDuration, function()
-									if connection4 then
-										connection4:Disconnect()
-									end
-
-									if BodyVelocity and BodyVelocity.Parent then
-										BodyVelocity:Destroy()
-									end
-								end)
-
 								return
 							end
-						end
+
+							local rel0 = Vector3.new(myPos0.X - tPos0.X, 0, myPos0.Z - tPos0.Z)
+							local r0 = math.max(rel0.Magnitude, 2.3)
+							local theta0 = math.atan2(rel0.Z, rel0.X)
+
+							local function computeGoalAngle()
+								local rearDir = TBOP_flatUnit(-chainTargetHRP.CFrame.LookVector, Vector3.new(0, 0, 1))
+								local rotDir = (CFrame.Angles(0, math.rad(rearAngleDeg), 0) * rearDir)
+								return math.atan2(rotDir.Z, rotDir.X)
+							end
+
+							local thetaGoal0 = computeGoalAngle()
+							local dTheta0 = TBOP_wrapAngle(thetaGoal0 - theta0)
+							local orbitSign = (dTheta0 >= 0) and 1 or -1
+
+							if _G.MapParams and math.abs(dTheta0) >= 2.15 then
+								local midTheta = theta0 + dTheta0 * 0.5
+								local midDir = Vector3.new(math.cos(midTheta), 0, math.sin(midTheta))
+								local midR = math.max(math.min(r0, rearDist), 2.8)
+								local midHit = workspace:Raycast(tPos0, midDir * (midR + 1.0), _G.MapParams)
+								if midHit then
+									local altDTheta = dTheta0 - orbitSign * (math.pi * 2)
+									local altMidTheta = theta0 + altDTheta * 0.5
+									local altMidDir = Vector3.new(math.cos(altMidTheta), 0, math.sin(altMidTheta))
+									if not workspace:Raycast(tPos0, altMidDir * (midR + 1.0), _G.MapParams) then
+										dTheta0 = altDTheta
+										orbitSign = -orbitSign
+									end
+								end
+							end
+
+							local avgR = math.max((r0 + rearDist) * 0.5, 2.75)
+							local arcLen = math.sqrt((avgR * math.abs(dTheta0)) ^ 2 + (rearDist - r0) ^ 2)
+							if arcLen < 1.1 then return end
+
+							local tangent0 = Vector3.new(-math.sin(theta0) * orbitSign, 0, math.cos(theta0) * orbitSign)
+							local dashSide = (HumanoidRootPart.CFrame.RightVector:Dot(tangent0) >= 0) and "Right" or "Left"
+
+							pcall(function()
+								local moveAnims = game:GetService("ReplicatedStorage").Animations.Misc.Movement
+								local dashAnimObj = moveAnims:FindFirstChild("Dash" .. dashSide)
+								if dashAnimObj then
+									local animTrack = myHum:LoadAnimation(dashAnimObj)
+									animTrack.Priority = Enum.AnimationPriority.Movement
+									animTrack:Play(0.04, 1, 1.65 + math.random() * 0.25)
+									tbopActiveDashAnim = animTrack
+								end
+							end)
+							pcall(function()
+								local dashSfx = game:GetService("ReplicatedStorage").Sounds.Misc.Dash
+								local snd = dashSfx:Clone()
+								snd.Parent = HumanoidRootPart
+								snd:Play()
+								game:GetService("Debris"):AddItem(snd, 1.5)
+							end)
+							pcall(function()
+								Services.MovementService.RE.Dash:FireServer(dashSide, true)
+							end)
+
+							clearExistingBVs()
+
+							local dashDuration = math.clamp(arcLen / (maxSpdCap * 0.88), 0.13, 0.27) + (math.random() * 0.016 - 0.008)
+							local minPassRadius = 2.65 + math.random() * 0.35
+
+							local bv = Instance.new("BodyVelocity")
+							bv.Name = "NS_ChainDash"
+							bv.MaxForce = Vector3.new(90000, 0, 90000)
+							bv.P = 55000
+							bv.Parent = HumanoidRootPart
+							tbopActiveDashBV = bv
+
+							local dashStart = os.clock()
+
+							tbopActiveDashConn = RunService.Heartbeat:Connect(function()
+								local elapsed = os.clock() - dashStart
+								if elapsed >= dashDuration
+									or not (chainTargetHRP and chainTargetHRP.Parent and HumanoidRootPart.Parent and bv.Parent)
+									or TBOP_isTargetDown(chainTargetHRP.Parent)
+									or not bfAnimTrack.IsPlaying then
+									TBOP_stopActiveDash()
+									return
+								end
+								local inf = myChar:FindFirstChild("Info")
+								local r = myChar:GetAttribute("Ragdoll")
+								if (type(r) == "number" and r > 0)
+									or (inf and inf:FindFirstChild("Knockback"))
+									or (myHum.Health < startHp - 0.5) then
+									TBOP_stopActiveDash()
+									return
+								end
+
+								local t = math.clamp(elapsed / dashDuration, 0, 1)
+								local ease = 0.75 * t + 0.25 * (0.5 - 0.5 * math.cos(math.pi * t))
+								local easeDeriv = 0.75 + 0.25 * (0.5 * math.pi * math.sin(math.pi * t))
+
+								local tVel = chainTargetHRP.AssemblyLinearVelocity
+								local leadSec = math.min((dashDuration - elapsed) * 0.50, 0.12)
+								local tCenter = Vector3.new(
+									chainTargetHRP.Position.X + math.clamp(tVel.X * leadSec, -3.5, 3.5),
+									HumanoidRootPart.Position.Y,
+									chainTargetHRP.Position.Z + math.clamp(tVel.Z * leadSec, -3.5, 3.5)
+								)
+
+								local liveGoalAngle = computeGoalAngle()
+								local liveDTheta = TBOP_wrapAngle(liveGoalAngle - theta0)
+								if (liveDTheta * orbitSign) < -0.5 and math.abs(dTheta0) >= 2.15 then
+									liveDTheta = liveDTheta + orbitSign * (math.pi * 2)
+								end
+
+								local curTheta = theta0 + liveDTheta * ease
+								local baseR = r0 + (rearDist - r0) * ease
+								local passClearance = math.sin(math.pi * ease) * math.max(0, minPassRadius - baseR)
+								local curR = baseR + passClearance
+
+								local desiredPos = Vector3.new(
+									tCenter.X + math.cos(curTheta) * curR,
+									HumanoidRootPart.Position.Y,
+									tCenter.Z + math.sin(curTheta) * curR
+								)
+
+								local curPos = HumanoidRootPart.Position
+								local err = Vector3.new(desiredPos.X - curPos.X, 0, desiredPos.Z - curPos.Z)
+
+								local dThetaDt = (liveDTheta / dashDuration) * easeDeriv
+								local dRDt = ((rearDist - r0) / dashDuration) * easeDeriv
+								local radDir = Vector3.new(math.cos(curTheta), 0, math.sin(curTheta))
+								local tanDir = Vector3.new(-math.sin(curTheta), 0, math.cos(curTheta))
+								local ffVel = radDir * dRDt + tanDir * (curR * dThetaDt) + Vector3.new(tVel.X * 0.5, 0, tVel.Z * 0.5)
+								local cmdVel = ffVel + err * 15
+
+								local spd = cmdVel.Magnitude
+								if spd > maxSpdCap then
+									cmdVel = cmdVel * (maxSpdCap / spd)
+								end
+								bv.Velocity = Vector3.new(cmdVel.X, 0, cmdVel.Z)
+
+								if t >= 0.55 then
+									local faceTarget = Vector3.new(chainTargetHRP.Position.X, curPos.Y, chainTargetHRP.Position.Z)
+									if (faceTarget - curPos).Magnitude > 0.3 then
+										local aimCF = CFrame.lookAt(curPos, faceTarget)
+										HumanoidRootPart.CFrame = HumanoidRootPart.CFrame:Lerp(aimCF, 0.35)
+									end
+								end
+
+								if t >= 0.80 then
+									local finalPos = Vector3.new(
+										tCenter.X + math.cos(liveGoalAngle) * rearDist,
+										curPos.Y,
+										tCenter.Z + math.sin(liveGoalAngle) * rearDist
+									)
+									if (Vector3.new(finalPos.X - curPos.X, 0, finalPos.Z - curPos.Z)).Magnitude <= 0.85 then
+										TBOP_stopActiveDash()
+										return
+									end
+								end
+							end)
+						end)
 					end)
 
 					table.insert(_G.BLACKFLASHCHAIN, connection2)
 				end
 
-				bindBlackFlashChain(game:GetService("Players").LocalPlayer.Character)
-				_G.BLACKFLASHCHAIN_CHARCONN = game:GetService("Players").LocalPlayer.CharacterAdded:Connect(bindBlackFlashChain)
+				bindBlackFlashChain(Players.LocalPlayer.Character)
+				_G.BLACKFLASHCHAIN_CHARCONN = Players.LocalPlayer.CharacterAdded:Connect(bindBlackFlashChain)
 			else
+				TBOP_stopActiveDash()
 				TBOP_stopChainLook()
 
 				if _G.BLACKFLASHCHAIN then
@@ -4932,11 +3862,18 @@ do
 			end
 		end)
 		Auto:AddDropdown("Chain Method", {
-			"Hop",
-			"Side"
+			"Dynamic",
+			"Side",
+			"Hop"
 		}, function(chainMethod)
 			_G.ChainMethod = chainMethod
-		end, false, "Hop")
+		end, false, "Dynamic")
+		Auto:AddSlider("Chain Max Speed", 50, 180, getgenv().__TBOP_chainMaxSpeed, function(v)
+			getgenv().__TBOP_chainMaxSpeed = v
+		end)
+		Auto:AddSlider("Chain Cam Smoothness", 8, 50, getgenv().__TBOP_chainCamSmooth, function(v)
+			getgenv().__TBOP_chainCamSmooth = v
+		end)
 		Auto:AddDropdown("Chain Targets", {
 			"Players",
 			"Dummy"
@@ -4993,6 +3930,14 @@ do
 				["rbxassetid://92966188946988"]  = true, -- Down
 			}
 
+			local DF_CAST_ANIMS = {
+				["rbxassetid://100962226150441"] = true,
+				["rbxassetid://95852624447551"]  = true,
+				["rbxassetid://74145636023952"]  = true,
+				["rbxassetid://123171106092050"] = true,
+				["rbxassetid://110906451704074"] = true,
+			}
+
 			local chainHits = 0
 			local lastTriggeredHit = 0
 			local lastChainTime = 0
@@ -5000,6 +3945,8 @@ do
 			local m1PhaseActive = false
 			local m1Count = 0
 			local lastTargetChar = nil
+			local countedThisHit = false
+			local chainCompleted = false
 			local infoConn = nil
 			local animConn = nil
 
@@ -5011,6 +3958,8 @@ do
 				m1PhaseActive = false
 				m1Count = 0
 				lastTargetChar = nil
+				countedThisHit = false
+				chainCompleted = false
 			end
 
 			local function isTargetAliveInRange(char, myHRP)
@@ -5097,8 +4046,14 @@ do
 					if hum.PlatformStand then
 						return true
 					end
+					if hum.Sit then
+						return true
+					end
 					local st = hum:GetState()
-					if st == Enum.HumanoidStateType.PlatformStanding or st == Enum.HumanoidStateType.Ragdoll then
+					if st == Enum.HumanoidStateType.PlatformStanding
+						or st == Enum.HumanoidStateType.Ragdoll
+						or st == Enum.HumanoidStateType.FallingDown
+						or st == Enum.HumanoidStateType.Physics then
 						return true
 					end
 				end
@@ -5271,6 +4226,8 @@ do
 				lastTriggeredHit = 0
 				lastChainTime = os.clock()
 				m1PhaseActive = false
+				countedThisHit = false
+				chainCompleted = false
 
 				pcall(function()
 					dfRE.Activated:FireServer(move)
@@ -5299,6 +4256,8 @@ do
 				end
 
 				if expectedHit >= maxHits then
+					lastTriggeredHit = expectedHit
+					chainCompleted = true
 					return
 				end
 
@@ -5337,9 +4296,47 @@ do
 				end
 
 				lastTriggeredHit = expectedHit
+				task.wait(0.018 + math.random() * 0.032)
+				if not getgenv().__TBOP_CH_ON or myToken ~= cycleToken then
+					return
+				end
+				countedThisHit = false
 				pcall(function()
 					dfRE.Activated:FireServer(move)
 				end)
+			end
+
+			local lastFlashChainAdded = 0
+
+			local function onNewDivergentCast()
+				local now = os.clock()
+				if chainCompleted or (not m1PhaseActive and lastChainTime > 0 and (now - lastChainTime > 2.4)) then
+					chainHits = 0
+					lastTriggeredHit = 0
+					chainCompleted = false
+				end
+				countedThisHit = false
+			end
+
+			local function recordChainHit(triggerNow)
+				if chainCompleted then
+					return
+				end
+				local now = os.clock()
+				if not m1PhaseActive and lastChainTime > 0 and (now - lastChainTime > 2.4) then
+					chainHits = 0
+					lastTriggeredHit = 0
+					countedThisHit = false
+				end
+				if not countedThisHit then
+					countedThisHit = true
+					chainHits += 1
+					lastChainTime = now
+				end
+				if triggerNow and chainHits > lastTriggeredHit then
+					local hitSnapshot = chainHits
+					task.spawn(fireNextChainHit, hitSnapshot)
+				end
 			end
 
 			local effConn = dfRE.Effects.OnClientEvent:Connect(function(...)
@@ -5357,15 +4354,13 @@ do
 					lastTargetChar = args[3]
 				end
 
-				if ev == "BlackFlashChain" then
-					local now = os.clock()
-					if not m1PhaseActive and (now - lastChainTime > 2.2) then
-						chainHits = 0
-						lastTriggeredHit = 0
-					end
-					lastChainTime = now
-					chainHits += 1
-				elseif ev == "BlackFlashHit" then
+				if ev == "CurseBuild" then
+					onNewDivergentCast()
+				elseif ev == "BlackFlashChain" then
+					local myInf = me:FindFirstChild("Info")
+					local hasFc = (myInf and myInf:FindFirstChild("FlashChain") ~= nil) or ((os.clock() - lastFlashChainAdded) < 0.25)
+					recordChainHit(hasFc)
+				elseif ev == "BlackFlashHit" or ev == "BlackFlashFinisher" or ev == "BlackFlashFinisherHard" then
 					resetChainState()
 				end
 			end)
@@ -5388,10 +4383,13 @@ do
 				local hum = character:WaitForChild("Humanoid", 5)
 				if hum then
 					animConn = hum.AnimationPlayed:Connect(function(track)
-						if not (getgenv().__TBOP_CH_ON and m1PhaseActive) then
+						if not getgenv().__TBOP_CH_ON or not track.Animation then
 							return
 						end
-						if track.Animation and ITADORI_M1_ANIMS[track.Animation.AnimationId] then
+						local aid = track.Animation.AnimationId
+						if DF_CAST_ANIMS[aid] then
+							onNewDivergentCast()
+						elseif m1PhaseActive and ITADORI_M1_ANIMS[aid] then
 							m1Count += 1
 						end
 					end)
@@ -5404,12 +4402,8 @@ do
 						if not getgenv().__TBOP_CH_ON or child.Name ~= "FlashChain" then
 							return
 						end
-						if os.clock() - lastChainTime > 2.2 then
-							resetChainState()
-							return
-						end
-						local hitSnapshot = chainHits
-						task.spawn(fireNextChainHit, hitSnapshot)
+						lastFlashChainAdded = os.clock()
+						recordChainHit(true)
 					end)
 					table.insert(_G.BFCHAIN, infoConn)
 				end
@@ -5417,6 +4411,7 @@ do
 
 			attachCharWatchers(Players_at.LocalPlayer.Character)
 			_G.BFCHAIN_CC = Players_at.LocalPlayer.CharacterAdded:Connect(attachCharWatchers)
+			__NS_REG(cleanupAutoTrigger)
 		end
 		if Auto.AddToggleKeybind then
 			Auto:AddToggleKeybind("Auto Trigger Black Flash", false, Enum.KeyCode.G, function(on)
@@ -5437,37 +4432,33 @@ do
 	end
 
 	local connection2
+	local parkourRayParams = RaycastParams.new()
+	parkourRayParams.FilterType = Enum.RaycastFilterType.Exclude
 
 	Auto:AddToggle("Auto Parkour", false, function(autoParkourOn)
+		if connection2 then
+			connection2:Disconnect()
+			connection2 = nil
+		end
 		if autoParkourOn then
-			connection2 = game:GetService("RunService").RenderStepped:Connect(function()
-				local raycastParams = RaycastParams.new()
-				local filterDescendantsInstances = { game.Players.LocalPlayer.Character }
+			local filterList = {}
+			if workspace:FindFirstChild("Characters") then filterList[#filterList + 1] = workspace.Characters end
+			if workspace:FindFirstChild("Effects") then filterList[#filterList + 1] = workspace.Effects end
+			parkourRayParams.FilterDescendantsInstances = filterList
 
-				for _, child in pairs(workspace.Characters:GetChildren()) do
-					table.insert(filterDescendantsInstances, child)
-				end
-
-				for _, child in pairs(workspace.Effects:GetChildren()) do
-					table.insert(filterDescendantsInstances, child)
-				end
-
-				raycastParams.FilterDescendantsInstances = filterDescendantsInstances
-				raycastParams.FilterType = Enum.RaycastFilterType.Blacklist
-
-				local HumanoidRootPart = game.Players.LocalPlayer.Character.HumanoidRootPart
-				local Humanoid = game.Players.LocalPlayer.Character.Humanoid
+			connection2 = RunService.Heartbeat:Connect(function()
+				local char = Players.LocalPlayer.Character
+				local HumanoidRootPart = char and char:FindFirstChild("HumanoidRootPart")
+				local Humanoid = char and char:FindFirstChildOfClass("Humanoid")
+				if not (HumanoidRootPart and Humanoid) then return end
 
 				if Humanoid.MoveDirection.Magnitude ~= 0 then
-					local hit = workspace:Raycast(HumanoidRootPart.Position, HumanoidRootPart.CFrame.LookVector * 4, raycastParams)
-
+					local hit = workspace:Raycast(HumanoidRootPart.Position, HumanoidRootPart.CFrame.LookVector * 4, parkourRayParams)
 					if hit and hit.Instance.Name ~= "Climbing" and hit.Instance.Name ~= "Ladder" then
 						Humanoid.Jump = true
 					end
 				end
 			end)
-		else
-			connection2:Disconnect()
 		end
 	end)
 
@@ -5507,165 +4498,93 @@ do
 	end
 
 	do
-		local lastGuessedChoice
-		local connection3
+		local hiromiConns = {}
+		local hiromiVoteRemote = nil
+		local hiromiDomainObj = nil
+		local lastGuessedChoice = nil
+		local hiromiEnabled = false
+		local CHOICE_TO_ID = { Denial = 1, Silence = 2, Confess = 3 }
+
+		local function clearHiromiConns()
+			hiromiEnabled = false
+			for _, c in ipairs(hiromiConns) do pcall(function() c:Disconnect() end) end
+			table.clear(hiromiConns)
+			hiromiVoteRemote = nil
+			hiromiDomainObj = nil
+			lastGuessedChoice = nil
+		end
+		__NS_REG(clearHiromiConns)
+
+		local function pickBestHiromiVote(domainObj)
+			if not (domainObj and domainObj.Parent) then return nil end
+			if domainObj:GetAttribute("UI2") == true then return nil end
+			local cConfess = domainObj:GetAttribute("ConfessCount") or 0
+			local cDenial  = domainObj:GetAttribute("DenialCount") or 0
+			local cSilence = domainObj:GetAttribute("SilenceCount") or 0
+			if cConfess >= 1 and cConfess > cDenial and cConfess > cSilence then
+				return "Confess"
+			elseif cDenial >= 1 and cDenial > cConfess and cDenial > cSilence then
+				return "Denial"
+			elseif cSilence >= 1 and cSilence > cConfess and cSilence > cDenial then
+				return "Silence"
+			end
+			return nil
+		end
+
+		local function watchChooseGui(chooseGui)
+			if not (hiromiEnabled and chooseGui and chooseGui.Name == "Choose") then return end
+			local timerLbl = chooseGui:FindFirstChild("Timer") or chooseGui:WaitForChild("Timer", 3)
+			if not (hiromiEnabled and timerLbl) then return end
+
+			local function onTimerTick()
+				if not hiromiEnabled then return end
+				if timerLbl.Text ~= "1" then
+					lastGuessedChoice = nil
+					return
+				end
+				local dom = (hiromiDomainObj and hiromiDomainObj.Parent) and hiromiDomainObj
+					or (workspace:FindFirstChild("Domains") and workspace.Domains:FindFirstChild("Domain"))
+				local bestChoice = pickBestHiromiVote(dom)
+				if bestChoice and bestChoice ~= lastGuessedChoice then
+					lastGuessedChoice = bestChoice
+					local voteId = CHOICE_TO_ID[bestChoice]
+					if hiromiVoteRemote and hiromiVoteRemote.Parent and voteId then
+						pcall(function() hiromiVoteRemote:FireServer(voteId) end)
+					elseif chooseGui:FindFirstChild(bestChoice) then
+						fireButtonConnections(chooseGui[bestChoice])
+					end
+				end
+			end
+
+			onTimerTick()
+			table.insert(hiromiConns, timerLbl:GetPropertyChangedSignal("Text"):Connect(onTimerTick))
+		end
 
 		Auto:AddToggle("Auto Hiromi Guess Domain", false, function(autoHiromiOn)
-			if autoHiromiOn then
-				connection3 = game:GetService("RunService").Heartbeat:Connect(function()
-					local Choose = game.Players.LocalPlayer.PlayerGui:FindFirstChild("Choose")
+			clearHiromiConns()
+			if not autoHiromiOn then return end
+			hiromiEnabled = true
 
-					if not Choose then
-						return
-					end
-
-					if Choose:FindFirstChild("Timer").Text ~= "1" then
-						lastGuessedChoice = nil
-
-						return
-					end
-
-					local Domain = workspace.Domains.Domain
-
-					if Domain:GetAttribute("UI2") == true then
-						return
-					end
-
-					local attribute = Domain:GetAttribute("ConfessCount")
-					local attribute2 = Domain:GetAttribute("DenialCount")
-					local attribute3 = Domain:GetAttribute("SilenceCount")
-					local bestChoice
-					local cmpConfess, cmpDenial, cmpConfess2, cmpSilence
-
-					if not attribute or not (attribute >= 1) then
-						if attribute2 and attribute2 >= 1 then
-							cmpConfess2 = attribute or -math.huge
-
-							if cmpConfess2 < attribute2 then
-								cmpSilence = attribute3 or -math.huge
-
-								if cmpSilence < attribute2 then
-									bestChoice = "Denial"
-								elseif attribute3 and attribute3 >= 1 then
-									cmpConfess = attribute or -math.huge
-
-									if cmpConfess < attribute3 then
-										cmpDenial = attribute2 or -math.huge
-
-										if cmpDenial < attribute3 then
-											bestChoice = "Silence"
-										end
-									end
-								end
-							elseif attribute3 and attribute3 >= 1 then
-								cmpConfess = attribute or -math.huge
-
-								if cmpConfess < attribute3 then
-									cmpDenial = attribute2 or -math.huge
-
-									if cmpDenial < attribute3 then
-										bestChoice = "Silence"
-									end
-								end
-							end
-						elseif attribute3 and attribute3 >= 1 then
-							cmpConfess = attribute or -math.huge
-
-							if cmpConfess < attribute3 then
-								cmpDenial = attribute2 or -math.huge
-
-								if cmpDenial < attribute3 then
-									bestChoice = "Silence"
-								end
-							end
-						end
-					elseif not ((attribute2 or -math.huge) < attribute) then
-						if attribute2 and attribute2 >= 1 then
-							cmpConfess2 = attribute or -math.huge
-
-							if cmpConfess2 < attribute2 then
-								cmpSilence = attribute3 or -math.huge
-
-								if cmpSilence < attribute2 then
-									bestChoice = "Denial"
-								elseif attribute3 and attribute3 >= 1 then
-									cmpConfess = attribute or -math.huge
-
-									if cmpConfess < attribute3 then
-										cmpDenial = attribute2 or -math.huge
-
-										if cmpDenial < attribute3 then
-											bestChoice = "Silence"
-										end
-									end
-								end
-							elseif attribute3 and attribute3 >= 1 then
-								cmpConfess = attribute or -math.huge
-
-								if cmpConfess < attribute3 then
-									cmpDenial = attribute2 or -math.huge
-
-									if cmpDenial < attribute3 then
-										bestChoice = "Silence"
-									end
-								end
-							end
-						elseif attribute3 and attribute3 >= 1 then
-							cmpConfess = attribute or -math.huge
-
-							if cmpConfess < attribute3 then
-								cmpDenial = attribute2 or -math.huge
-
-								if cmpDenial < attribute3 then
-									bestChoice = "Silence"
-								end
-							end
-						end
-					elseif (attribute3 or -math.huge) < attribute then
-						bestChoice = "Confess"
-					elseif not attribute2 or not (attribute2 >= 1) then
-						if attribute3 and attribute3 >= 1 then
-							cmpConfess = attribute or -math.huge
-
-							if cmpConfess < attribute3 then
-								cmpDenial = attribute2 or -math.huge
-
-								if cmpDenial < attribute3 then
-									bestChoice = "Silence"
-								end
-							end
-						end
-					elseif not ((attribute or -math.huge) < attribute2) then
-						if attribute3 and attribute3 >= 1 then
-							cmpConfess = attribute or -math.huge
-
-							if cmpConfess < attribute3 then
-								cmpDenial = attribute2 or -math.huge
-
-								if cmpDenial < attribute3 then
-									bestChoice = "Silence"
-								end
-							end
-						end
-					elseif (attribute3 or -math.huge) < attribute2 then
-						bestChoice = "Denial"
-					elseif attribute3 and attribute3 >= 1 then
-						if (attribute or -math.huge) < attribute3 then
-							if (attribute2 or -math.huge) < attribute3 then
-								bestChoice = "Silence"
-							end
+			local hSvc = Services:FindFirstChild("HiromiService")
+			local hEff = hSvc and hSvc:FindFirstChild("RE") and hSvc.RE:FindFirstChild("Effects")
+			if hEff then
+				table.insert(hiromiConns, hEff.OnClientEvent:Connect(function(ev, _, domainObj, _, voteRemote)
+					if ev == "Opening" then
+						if typeof(domainObj) == "Instance" then hiromiDomainObj = domainObj end
+						if typeof(voteRemote) == "Instance" and voteRemote:IsA("RemoteEvent") then
+							hiromiVoteRemote = voteRemote
 						end
 					end
+				end))
+			end
 
-					if bestChoice and bestChoice ~= lastGuessedChoice then
-						fireButtonConnections(Choose[bestChoice])
-						lastGuessedChoice = bestChoice
-					end
-				end)
-			elseif connection3 then
-				connection3:Disconnect()
-				connection3 = nil
-				lastGuessedChoice = nil
+			local pg = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+			if pg then
+				local existingChoose = pg:FindFirstChild("Choose")
+				if existingChoose then task.spawn(watchChooseGui, existingChoose) end
+				table.insert(hiromiConns, pg.ChildAdded:Connect(function(ch)
+					if ch.Name == "Choose" then task.spawn(watchChooseGui, ch) end
+				end))
 			end
 		end)
 	end
@@ -6386,7 +5305,7 @@ do
                 local hrp = myHRP(); if not hrp then return nil end
                 local best, bestD = nil, maxD or T.range
                 for _, v in ipairs(Players:GetPlayers()) do
-                    if v ~= lp and v.Character and not v.Character:GetAttribute("Dead") then
+                    if v ~= lp and v.Character and not v.Character:GetAttribute("Dead") and not hasIFrame(v.Character) then
                         local h2  = v.Character:FindFirstChild("HumanoidRootPart")
                         local hum = v.Character:FindFirstChildOfClass("Humanoid")
                         if h2 and hum and hum.Health > 0 then
@@ -6400,7 +5319,7 @@ do
                     for _, m in ipairs(chars:GetChildren()) do
                         if m ~= char() and Players:GetPlayerFromCharacter(m) == nil
                             and string.find(string.lower(m.Name), "dummy", 1, true)
-                            and not m:GetAttribute("Dead") then
+                            and not m:GetAttribute("Dead") and not hasIFrame(m) then
                             local h2  = m:FindFirstChild("HumanoidRootPart")
                             local hum = m:FindFirstChildOfClass("Humanoid")
                             if h2 and hum and hum.Health > 0 then
@@ -6413,25 +5332,57 @@ do
                 return best
             end
 
-            if tc and not getgenv().__TOJI_T_HOOKED then
-                getgenv().__TOJI_T_HOOKED = true
-                local origMouse = tc.GetMouseTarget
+            local function findGlobalAimTarget(maxD)
+                local c = char()
+                local hrp = c and c:FindFirstChild("HumanoidRootPart")
+                if not hrp then return nil end
+                local best, bestD = nil, maxD or 220
+                local chars = workspace:FindFirstChild("Characters")
+                if chars then
+                    for _, m in ipairs(chars:GetChildren()) do
+                        if m ~= c and not m:GetAttribute("Dead") and not m:GetAttribute("NoProcess") and not hasIFrame(m) then
+                            local h2 = m:FindFirstChild("HumanoidRootPart")
+                            local hum = m:FindFirstChildOfClass("Humanoid")
+                            if h2 and hum and hum.Health > 0 then
+                                local d = (h2.Position - hrp.Position).Magnitude
+                                if d < bestD then bestD, best = m, d end
+                            end
+                        end
+                    end
+                end
+                return best
+            end
+
+            if tc then
+                local origTC = getgenv().__TC_ORIG or {
+                    GetMouseTarget = tc.GetMouseTarget,
+                    GetTarget = tc.GetTarget,
+                    UseTool = tc.UseTool,
+                }
+                getgenv().__TC_ORIG = origTC
                 tc.GetMouseTarget = function(self, range, a, b, ...)
                     if T.dashToEnemy and range == 100 and isToji() and alive() then
                         local t = nearestEnemy(T.range)
                         if t then return t.Position end
                     end
-                    return origMouse(self, range, a, b, ...)
+                    if getgenv().__AIM_ASSIST_ON then
+                        local tgt = findGlobalAimTarget(type(range) == "number" and range > 0 and range or 220)
+                        local tHRP = tgt and tgt:FindFirstChild("HumanoidRootPart")
+                        if tHRP then return tHRP.Position end
+                    end
+                    return origTC.GetMouseTarget(self, range, a, b, ...)
                 end
-                local origTarget = tc.GetTarget
                 tc.GetTarget = function(self, ...)
                     if T.aimAbilities and isToji() and alive() then
                         local t = nearestEnemy(T.range)
                         if t and t.Parent then return t.Parent end
                     end
-                    return origTarget(self, ...)
+                    if getgenv().__AIM_ASSIST_ON then
+                        local tgt = findGlobalAimTarget(220)
+                        if tgt then return tgt end
+                    end
+                    return origTC.GetTarget(self, ...)
                 end
-                local origUseTool = tc.UseTool
                 tc.UseTool = function(self, mv, action, ...)
                     if T.aerialVariant and action == "Activated" and isToji() and alive()
                         and mv and AIR_MODE[mv.Name] and mv:GetAttribute("Service") then
@@ -6450,8 +5401,15 @@ do
                             return
                         end
                     end
-                    return origUseTool(self, mv, action, ...)
+                    return origTC.UseTool(self, mv, action, ...)
                 end
+                __NS_REG(function()
+                    if tc and getgenv().__TC_ORIG then
+                        tc.GetMouseTarget = getgenv().__TC_ORIG.GetMouseTarget
+                        tc.GetTarget = getgenv().__TC_ORIG.GetTarget
+                        tc.UseTool = getgenv().__TC_ORIG.UseTool
+                    end
+                end)
             end
 
             local function mvByKey(k)
@@ -6713,466 +5671,54 @@ do
                 Stop = stopCombo,
             }
 
-            task.spawn(function()
-                while true do
-                    if T.followLaunch and isToji() and alive() and tj and tj.Chase and not T.running
-                        and (os.clock() - T.lastFollow) >= T.followCD and T.followStreak < 2 then
-                        local hrp = myHRP()
-                        local t = hrp and nearestEnemy(T.range)
-                        local i = info()
-                        local blocked = i and (i:FindFirstChild("Stun") or i:FindFirstChild("NoDash") or i:FindFirstChild("Block"))
-                        if t and not blocked then
-                            local before = (t.Position - hrp.Position).Magnitude
-                            if before >= T.followMin then
-                                local h = humanoid()
-                                if h and not airborne() then
-                                    pcall(function() h.Jump = true end)
-                                    local t0 = os.clock()
-                                    while (os.clock() - t0) < 0.3 do
-                                        if airborne() then break end
-                                        RunS.Heartbeat:Wait()
+            local followToken = 0
+            local function setFollowLaunch(on)
+                T.followLaunch = on
+                followToken += 1
+                if not on then return end
+                local myFollowTok = followToken
+                task.spawn(function()
+                    while T.followLaunch and followToken == myFollowTok do
+                        if isToji() and alive() and tj and tj.Chase and not T.running
+                            and (os.clock() - T.lastFollow) >= T.followCD and T.followStreak < 2 then
+                            local hrp = myHRP()
+                            local t = hrp and nearestEnemy(T.range)
+                            local i = info()
+                            local blocked = i and (i:FindFirstChild("Stun") or i:FindFirstChild("NoDash") or i:FindFirstChild("Block"))
+                            if t and not blocked then
+                                local before = (t.Position - hrp.Position).Magnitude
+                                if before >= T.followMin then
+                                    local h = humanoid()
+                                    if h and not airborne() then
+                                        pcall(function() h.Jump = true end)
+                                        local t0 = os.clock()
+                                        while (os.clock() - t0) < 0.3 do
+                                            if airborne() then break end
+                                            RunS.Heartbeat:Wait()
+                                        end
                                     end
-                                end
-                                pcall(function() tj.Chase:Fire(true, "Front", t.Position) end)
-                                T.lastFollow = os.clock()
-                                local w = os.clock()
-                                while (os.clock() - w) < 0.9 do RunS.Heartbeat:Wait() end
-                                local p2 = myHRP()
-                                local after = (p2 and t.Parent) and (t.Position - p2.Position).Magnitude or before
-                                if after >= before - 2 then
-                                    T.followStreak += 1
+                                    pcall(function() tj.Chase:Fire(true, "Front", t.Position) end)
+                                    T.lastFollow = os.clock()
+                                    local w = os.clock()
+                                    while (os.clock() - w) < 0.9 do RunS.Heartbeat:Wait() end
+                                    local p2 = myHRP()
+                                    local after = (p2 and t.Parent) and (t.Position - p2.Position).Magnitude or before
+                                    if after >= before - 2 then
+                                        T.followStreak += 1
+                                    else
+                                        T.followStreak = 0
+                                    end
                                 else
                                     T.followStreak = 0
                                 end
-                            else
-                                T.followStreak = 0
                             end
                         end
+                        if T.followStreak >= 2 and (os.clock() - T.lastFollow) > 3 then T.followStreak = 0 end
+                        RunS.Heartbeat:Wait()
                     end
-                    if T.followStreak >= 2 and (os.clock() - T.lastFollow) > 3 then T.followStreak = 0 end
-                    RunS.Heartbeat:Wait()
-                end
-            end)
-
-            Auto:AddSection("Toji - Chain (COATM)")
-            Auto:AddToggle("Chain Air Juggle", false, function(on) T.rChainJuggle = on end)
-            Auto:AddToggle("Lasso Target Back", false, function(on) T.rLassoBack = on end)
-
-            Auto:AddSection("Toji - Spear (ISOH)")
-            Auto:AddToggle("Rupture into Lasso", false, function(on) T.rRuptureLasso = on end)
-
-            Auto:AddSection("Toji - Katana (SSK)")
-            Auto:AddToggle("Katana into Transcend", false, function(on) T.rKatanaTrans = on end)
-            Auto:AddToggle("Instant-Swap Finisher", false, function(on) T.rInstantSwap = on end)
-
-            Auto:AddSection("Toji - Tactics")
-            Auto:AddButton("Stop Combo", stopCombo)
-            Auto:AddToggle("Dash Goes To Enemy", false, function(on) T.dashToEnemy = on end)
-            Auto:AddToggle("Abilities Aim At Enemy", false, function(on) T.aimAbilities = on end)
-            Auto:AddToggle("Aerial Variant On Your Moves", false, function(on) T.aerialVariant = on end)
-            Auto:AddToggle("Follow Launched Target", false, function(on) T.followLaunch = on end)
-            Auto:AddSlider("Range", 20, 120, T.range, function(v) T.range = v end)
-            Auto:AddSlider("M1 Gap (ms)", 150, 600, math.floor(T.m1Gap * 1000), function(v) T.m1Gap = v / 1000 end)
-            Auto:AddSlider("Charge Hold (ms)", 100, 1200, T.holdMs, function(v) T.holdMs = v end)
-        end
-        do
-            local Players = game:GetService("Players")
-            local RS      = game:GetService("ReplicatedStorage")
-            local RunS    = game:GetService("RunService")
-            local lp      = Players.LocalPlayer
-            local Knit    = require(RS:WaitForChild("Knit"):WaitForChild("Knit"))
-
-            local tc, tj
-            pcall(function() tc = Knit.GetController("ToolController") end)
-            pcall(function() tj = Knit.GetService("TojiService") end)
-            local pcontrols
-            pcall(function() pcontrols = require(lp:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule")):GetControls() end)
-
-            local T = getgenv().__TOJI_TACTICS or {}
-            getgenv().__TOJI_TACTICS = T
-            T.dashToEnemy   = T.dashToEnemy   or false
-            T.aimAbilities  = T.aimAbilities  or false
-            T.aerialVariant = T.aerialVariant or false
-            T.followLaunch  = T.followLaunch  or false
-            T.rChainJuggle  = T.rChainJuggle  or false
-            T.rLassoBack    = T.rLassoBack    or false
-            T.rRuptureLasso = T.rRuptureLasso or false
-            T.rKatanaTrans  = T.rKatanaTrans  or false
-            T.rInstantSwap  = T.rInstantSwap  or false
-            T.range         = T.range         or 60
-            T.followMin     = T.followMin     or 16
-            T.glueDist      = T.glueDist      or 5
-            T.holdMs        = T.holdMs        or 450
-            T.m1Gap         = T.m1Gap         or 0.34
-            T.running       = false
-            T.token         = 0
-
-            local KIT = {
-                ISOH  = { Transcend = true, Rupture = true, Blindside = true },
-                SSK   = { Flourish = true, Debilitate = true, Crosscut = true },
-                COATM = { Lasso = true, Whiplash = true, Arrogance = true },
-            }
-            local ARG      = { Transcend = 1, Debilitate = 6, Crosscut = 2, Whiplash = 2 }
-            local AIR_MODE = { Transcend = 1, Debilitate = 6 }
-
-            local function char()     return lp.Character end
-            local function info()     local c = char(); return c and c:FindFirstChild("Info") end
-            local function moveset()  local c = char(); return c and c:FindFirstChild("Moveset") end
-            local function humanoid() local c = char(); return c and c:FindFirstChildOfClass("Humanoid") end
-            local function myHRP()    local c = char(); return c and c:FindFirstChild("HumanoidRootPart") end
-            local function isToji()   local c = char(); return c and c:GetAttribute("Moveset") == "Toji" end
-            local function alive()
-                local c, h = char(), humanoid()
-                return c and c.Parent and not c:GetAttribute("Dead") and h and h.Health > 0
-            end
-            local function stanceVal() local i = info(); return i and i:FindFirstChild("Stance") end
-            local function stance()    local s = stanceVal(); return s and s.Value end
-            local function airborne()
-                local h = humanoid(); return h and h.FloorMaterial == Enum.Material.Air
-            end
-            local function hasFastSwap()
-                local i = info(); return i and i:FindFirstChild("FastSwap") ~= nil
-            end
-
-            local function nearestEnemy(maxD)
-                local hrp = myHRP(); if not hrp then return nil end
-                local best, bestD = nil, maxD or T.range
-                for _, v in ipairs(Players:GetPlayers()) do
-                    if v ~= lp and v.Character and not v.Character:GetAttribute("Dead") then
-                        local h2  = v.Character:FindFirstChild("HumanoidRootPart")
-                        local hum = v.Character:FindFirstChildOfClass("Humanoid")
-                        if h2 and hum and hum.Health > 0 then
-                            local dd = (h2.Position - hrp.Position).Magnitude
-                            if dd < bestD then bestD, best = dd, h2 end
-                        end
-                    end
-                end
-                local chars = workspace:FindFirstChild("Characters")
-                if chars then
-                    for _, m in ipairs(chars:GetChildren()) do
-                        if m ~= char() and Players:GetPlayerFromCharacter(m) == nil
-                            and string.find(string.lower(m.Name), "dummy", 1, true)
-                            and not m:GetAttribute("Dead") then
-                            local h2  = m:FindFirstChild("HumanoidRootPart")
-                            local hum = m:FindFirstChildOfClass("Humanoid")
-                            if h2 and hum and hum.Health > 0 then
-                                local dd = (h2.Position - hrp.Position).Magnitude
-                                if dd < bestD then bestD, best = dd, h2 end
-                            end
-                        end
-                    end
-                end
-                return best
-            end
-
-            if tc and not getgenv().__TOJI_T_HOOKED then
-                getgenv().__TOJI_T_HOOKED = true
-                local origMouse = tc.GetMouseTarget
-                tc.GetMouseTarget = function(self, range, a, b, ...)
-                    if T.dashToEnemy and range == 100 and isToji() and alive() then
-                        local t = nearestEnemy(T.range)
-                        if t then return t.Position end
-                    end
-                    return origMouse(self, range, a, b, ...)
-                end
-                local origTarget = tc.GetTarget
-                tc.GetTarget = function(self, ...)
-                    if T.aimAbilities and isToji() and alive() then
-                        local t = nearestEnemy(T.range)
-                        if t and t.Parent then return t.Parent end
-                    end
-                    return origTarget(self, ...)
-                end
-                local origUseTool = tc.UseTool
-                tc.UseTool = function(self, mv, action, ...)
-                    if T.aerialVariant and action == "Activated" and isToji() and alive()
-                        and mv and AIR_MODE[mv.Name] and mv:GetAttribute("Service") then
-                        local ok, svc = pcall(function() return self:GetToolService(mv:GetAttribute("Service")) end)
-                        if ok and svc and svc.Activated then
-                            local arg
-                            if AIR_MODE[mv.Name] == 6 then
-                                local i = info()
-                                arg = { true,
-                                    (i and i:FindFirstChild("InDash")) and true or false,
-                                    (i and i:FindFirstChild("InRoll")) and true or false }
-                            else
-                                arg = true
-                            end
-                            pcall(function() svc.Activated:Fire(mv, arg) end)
-                            return
-                        end
-                    end
-                    return origUseTool(self, mv, action, ...)
-                end
-            end
-
-            local function mvByKey(k)
-                local ms = moveset(); if not ms then return nil end
-                for _, c in ipairs(ms:GetChildren()) do
-                    if c:GetAttribute("Key") == k then return c end
-                end
-            end
-            local function svcOf(mv)
-                local ok, s = pcall(function() return tc:GetToolService(mv:GetAttribute("Service")) end)
-                return ok and s or nil
-            end
-            local function argFor(mv)
-                local m = ARG[mv.Name]
-                if m == 1 then return airborne()
-                elseif m == 2 then
-                    local ok, t = pcall(function() return tc:GetTarget() end)
-                    return ok and t or nil
-                elseif m == 6 then
-                    local i = info()
-                    return { airborne(),
-                        (i and i:FindFirstChild("InDash")) and true or false,
-                        (i and i:FindFirstChild("InRoll")) and true or false }
-                end
-                return false
-            end
-            local function kitReady(target)
-                local mv = mvByKey(3)
-                return (mv and KIT[target] and KIT[target][mv.Name]) and true or false
-            end
-
-            local function glue(maxT, myToken)
-                local t = nearestEnemy(T.range); if not t then return end
-                local hum = humanoid(); if not hum then return end
-                if pcontrols then pcall(function() pcontrols:Disable() end) end
-                local t0, lastD, lastProg, jumped = os.clock(), math.huge, os.clock(), false
-                while T.token == myToken and alive() and t.Parent and (os.clock() - t0) < maxT do
-                    local p = myHRP(); if not p then break end
-                    local v = t.Position - p.Position
-                    local f = Vector3.new(v.X, 0, v.Z)
-                    local mag = f.Magnitude
-                    if mag <= T.glueDist then break end
-                    if mag < lastD - 0.5 then lastD, lastProg = mag, os.clock()
-                    elseif (os.clock() - lastProg) > 0.45 then
-                        if not jumped then jumped = true; pcall(function() hum.Jump = true end); lastProg = os.clock()
-                        else break end
-                    end
-                    hum:Move(f.Unit, false)
-                    RunS.Heartbeat:Wait()
-                end
-                pcall(function() hum:Move(Vector3.zero, false) end)
-                if pcontrols then pcall(function() pcontrols:Enable() end) end
-            end
-
-            local function waitSkill(maxT, myToken)
-                local t0 = os.clock()
-                while T.token == myToken and alive() and (os.clock() - t0) < maxT do
-                    local i = info()
-                    if i and not i:FindFirstChild("InSkill") and (os.clock() - t0) > 0.15 then break end
-                    RunS.Heartbeat:Wait()
-                end
-            end
-
-            local function m1(n, myToken)
-                for _ = 1, (n or 1) do
-                    if T.token ~= myToken or not alive() then return end
-                    glue(0.8, myToken)
-                    if tj and tj.Activated then pcall(function() tj.Activated:Fire(false) end) end
-                    local t = os.clock()
-                    while T.token == myToken and (os.clock() - t) < T.m1Gap do RunS.Heartbeat:Wait() end
-                end
-            end
-
-            local function useKey(k, myToken, recast)
-                glue(1.2, myToken)
-                local mv = mvByKey(k); if not mv then return nil end
-                local s = svcOf(mv); if not (s and s.Activated) then return nil end
-                pcall(function() s.Activated:Fire(mv, argFor(mv)) end)
-                if s.Deactivated then
-                    task.delay(T.holdMs / 1000, function()
-                        pcall(function() s.Deactivated:Fire(mv, false) end)
-                    end)
-                end
-                if recast then
-                    local t = os.clock()
-                    while T.token == myToken and (os.clock() - t) < 0.45 do RunS.Heartbeat:Wait() end
-                    pcall(function() s.Activated:Fire(mv, argFor(mv)) end)
-                end
-                waitSkill(1.2, myToken)
-                return mv.Name
-            end
-
-            local function swapTo(target, myToken, maxWait)
-                local sv = stanceVal(); if not (sv and tj and tj.RightActivated) then return false end
-                local deadline = os.clock() + (maxWait or 7)
-                while T.token == myToken and alive() and os.clock() < deadline do
-                    if sv.Value == target and kitReady(target) then return true end
-                    local i = info()
-                    local blocked = i and (i:FindFirstChild("DisableSwap") or i:FindFirstChild("Stun"))
-                    if not blocked and (hasFastSwap() or not (i and i:FindFirstChild("InSkill"))) then
-                        local before = sv.Value
-                        pcall(function() tj.RightActivated:Fire() end)
-                        local t0 = os.clock()
-                        while T.token == myToken and (os.clock() - t0) < 1.6 do
-                            if sv.Value ~= before then break end
-                            RunS.Heartbeat:Wait()
-                        end
-                        if sv.Value ~= before then
-                            local t1 = os.clock()
-                            while T.token == myToken and (os.clock() - t1) < 1.2 do
-                                if kitReady(sv.Value) then break end
-                                RunS.Heartbeat:Wait()
-                            end
-                        end
-                    end
-                    RunS.Heartbeat:Wait()
-                end
-                return sv.Value == target and kitReady(target)
-            end
-
-            local function releaseHolds()
-                local ms = moveset(); if not ms then return end
-                for _, mv in ipairs(ms:GetChildren()) do
-                    if mv:GetAttribute("Key") and mv:GetAttribute("Service") then
-                        local s = svcOf(mv)
-                        if s and s.Deactivated then pcall(function() s.Deactivated:Fire(mv, false) end) end
-                    end
-                end
-            end
-
-            local function stopCombo()
-                T.token += 1
-                T.running = false
-                releaseHolds()
-                local h = humanoid()
-                if h then pcall(function() h:Move(Vector3.zero, false) end) end
-                if pcontrols then pcall(function() pcontrols:Enable() end) end
-            end
-
-            local function route(fn)
-                return function()
-                    if T.running or not (isToji() and alive()) then return end
-                    T.running = true
-                    T.token += 1
-                    local myToken = T.token
-                    task.spawn(function()
-                        fn(myToken)
-                        releaseHolds()
-                        local h = humanoid()
-                        if h then pcall(function() h:Move(Vector3.zero, false) end) end
-                        if pcontrols then pcall(function() pcontrols:Enable() end) end
-                        T.running = false
-                    end)
-                end
-            end
-
-            local chainAirJuggle = route(function(tk)
-                m1(4, tk)
-                useKey(3, tk)
-                m1(2, tk)
-                useKey(2, tk)
-            end)
-
-            local lassoTargetBack = route(function(tk)
-                m1(4, tk)
-                useKey(2, tk)
-                m1(1, tk)
-                useKey(3, tk, true)
-            end)
-
-            local ruptureIntoLasso = route(function(tk)
-                m1(3, tk)
-                useKey(3, tk, true)
-                swapTo("COATM", tk, 4)
-                useKey(2, tk)
-                m1(3, tk)
-            end)
-
-            local katanaIntoTranscend = route(function(tk)
-                useKey(3, tk)
-                m1(3, tk)
-                swapTo("ISOH", tk, 4)
-                useKey(2, tk, true)
-            end)
-
-            local instantSwapFinisher = route(function(tk)
-                useKey(3, tk)
-                swapTo("ISOH", tk, 4)
-                useKey(3, tk, true)
-                swapTo("COATM", tk, 4)
-                useKey(2, tk)
-                useKey(3, tk)
-            end)
-
-            local STANCE_ROUTES = {
-                COATM = { { "rChainJuggle", chainAirJuggle }, { "rLassoBack", lassoTargetBack } },
-                ISOH  = { { "rRuptureLasso", ruptureIntoLasso } },
-                SSK   = { { "rKatanaTrans", katanaIntoTranscend }, { "rInstantSwap", instantSwapFinisher } },
-            }
-
-            local function onStanceEntered(newStance)
-                if T.running or not (isToji() and alive()) then return end
-                local list = STANCE_ROUTES[newStance]; if not list then return end
-                if not nearestEnemy(T.range) then return end
-                for _, pair in ipairs(list) do
-                    if T[pair[1]] then
-                        local t0 = os.clock()
-                        while (os.clock() - t0) < 1.2 do
-                            if kitReady(newStance) then break end
-                            RunS.Heartbeat:Wait()
-                        end
-                        pair[2]()
-                        return
-                    end
-                end
-            end
-
-            do
-                local conn
-                local function bind()
-                    local sv = stanceVal(); if not sv then return end
-                    if conn then pcall(function() conn:Disconnect() end) end
-                    conn = sv:GetPropertyChangedSignal("Value"):Connect(function()
-                        local s = sv.Value
-                        task.spawn(function() onStanceEntered(s) end)
-                    end)
-                end
-                bind()
-                lp.CharacterAdded:Connect(function()
-                    task.wait(1.5)
-                    bind()
                 end)
             end
 
-            getgenv().__TOJI_ROUTES = {
-                ChainAirJuggle = chainAirJuggle,
-                LassoTargetBack = lassoTargetBack,
-                RuptureIntoLasso = ruptureIntoLasso,
-                KatanaIntoTranscend = katanaIntoTranscend,
-                InstantSwapFinisher = instantSwapFinisher,
-                Stop = stopCombo,
-            }
-
-            task.spawn(function()
-                while true do
-                    if T.followLaunch and isToji() and alive() and tj and tj.Chase and not T.running then
-                        local hrp = myHRP()
-                        local t = hrp and nearestEnemy(T.range)
-                        local i = info()
-                        local blocked = i and (i:FindFirstChild("Stun") or i:FindFirstChild("NoDash") or i:FindFirstChild("Block"))
-                        if t and not blocked and (t.Position - hrp.Position).Magnitude >= T.followMin then
-                            local h = humanoid()
-                            if h and not airborne() then
-                                pcall(function() h.Jump = true end)
-                                local t0 = os.clock()
-                                while (os.clock() - t0) < 0.3 do
-                                    if airborne() then break end
-                                    RunS.Heartbeat:Wait()
-                                end
-                            end
-                            pcall(function() tj.Chase:Fire(true, "Front", t.Position) end)
-                            local w = os.clock()
-                            while (os.clock() - w) < 0.8 do RunS.Heartbeat:Wait() end
-                        end
-                    end
-                    RunS.Heartbeat:Wait()
-                end
-            end)
-
             Auto:AddSection("Toji - Chain (COATM)")
             Auto:AddToggle("Chain Air Juggle", false, function(on) T.rChainJuggle = on end)
             Auto:AddToggle("Lasso Target Back", false, function(on) T.rLassoBack = on end)
@@ -7189,7 +5735,7 @@ do
             Auto:AddToggle("Dash Goes To Enemy", false, function(on) T.dashToEnemy = on end)
             Auto:AddToggle("Abilities Aim At Enemy", false, function(on) T.aimAbilities = on end)
             Auto:AddToggle("Aerial Variant On Your Moves", false, function(on) T.aerialVariant = on end)
-            Auto:AddToggle("Follow Launched Target", false, function(on) T.followLaunch = on end)
+            Auto:AddToggle("Follow Launched Target", false, setFollowLaunch)
             Auto:AddSlider("Range", 20, 120, T.range, function(v) T.range = v end)
             Auto:AddSlider("M1 Gap (ms)", 150, 600, math.floor(T.m1Gap * 1000), function(v) T.m1Gap = v / 1000 end)
             Auto:AddSlider("Charge Hold (ms)", 100, 1200, T.holdMs, function(v) T.holdMs = v end)
@@ -7392,59 +5938,92 @@ do
 				variantConns.AutoGarudaRebound:Disconnect()
 			end
 		end)
-		Auto:AddToggle("Auto Air Variant", false, function(autoAirOn)
-			if autoAirOn then
-				game:GetService("RunService"):BindToRenderStep("Auto-Air", 0, function()
-					local infoIterFn, infoIterState, infoIterKey = pairs(game.Players.LocalPlayer.Character.Info:GetChildren())
-					local infoChildIter = geniter(infoIterFn, infoIterState, infoIterKey)
+		do
+			local autoAirConns = {}
+			local function clearAutoAir()
+				for _, c in ipairs(autoAirConns) do pcall(function() c:Disconnect() end) end
+				table.clear(autoAirConns)
+			end
+			__NS_REG(clearAutoAir)
 
-					for _, v in infoIterFn, infoIterState, infoIterKey do
-						if string.find(v.Name, "Air") then
-							game:GetService("ReplicatedStorage").Knit.Knit.Services.LocustService.RE.RightActivated:FireServer()
+			local function triggerAirVariant(ch)
+				pcall(function() Services.LocustService.RE.RightActivated:FireServer() end)
+				local ms = ch and ch:FindFirstChild("Moveset")
+				local jr = ms and ms:FindFirstChild("Judgement's Reach")
+				if jr then
+					pcall(function() Services.JudgeReachService.RE.Activated:FireServer(jr) end)
+				end
+			end
 
-							local Activated = game:GetService("ReplicatedStorage").Knit.Knit.Services.JudgeReachService.RE.Activated
-							local judgeRemote = Activated
-							local FireServer = Activated.FireServer
-							local LocalPlayer = game.Players.LocalPlayer
+			Auto:AddToggle("Auto Air Variant", false, function(autoAirOn)
+				clearAutoAir()
+				if not autoAirOn then return end
+				local function bindAirChar(ch)
+					if not ch then return end
+					local inf = ch:FindFirstChild("Info") or ch:WaitForChild("Info", 5)
+					if not (inf and inf.Parent) then return end
+					table.insert(autoAirConns, inf.ChildAdded:Connect(function(child)
+						if string.find(child.Name, "Air", 1, true) then
+							triggerAirVariant(ch)
+						end
+					end))
+				end
+				table.insert(autoAirConns, Players.LocalPlayer.CharacterAdded:Connect(function(ch)
+					task.spawn(bindAirChar, ch)
+				end))
+				if Players.LocalPlayer.Character then
+					task.spawn(bindAirChar, Players.LocalPlayer.Character)
+				end
+			end)
+		end
 
-							while true do
-								FireServer(judgeRemote, LocalPlayer.Character.Moveset:FindFirstChild("Judgement's Reach"))
+		do
+			local copyPref = "First Available"
+			local copyConn = nil
+			local function stopCopyPicker()
+				if copyConn then pcall(function() copyConn:Disconnect() end); copyConn = nil end
+			end
+			__NS_REG(stopCopyPicker)
 
-								local exitTo
+			Auto:AddDropdown("Yuta Copy Preferred", {
+				"First Available", "Shrine", "Limitless", "10 Shadows", "Adaptation",
+				"Transfiguration", "Blood", "Boogie Woogie", "Execution", "Doors", "Black Mucus", "Ratio"
+			}, function(val)
+				copyPref = val or "First Available"
+			end, false, "First Available")
 
-								while true do
-									local nextInfoEntry = table.pack(infoChildIter())
-
-									if not nextInfoEntry[1] then
-										break
-									elseif string.find((nextInfoEntry[3]).Name, "Air") then
-										exitTo = 1
-
-										break
-									end
-								end
-
-								if exitTo ~= 1 then
-									break
-								end
-
-								game:GetService("ReplicatedStorage").Knit.Knit.Services.LocustService.RE.RightActivated:FireServer()
-
-								local Activated2 = game:GetService("ReplicatedStorage").Knit.Knit.Services.JudgeReachService.RE.Activated
-
-								judgeRemote = Activated2
-								FireServer = Activated2.FireServer
-								LocalPlayer = game.Players.LocalPlayer
+			Auto:AddToggle("Yuta Copy Quick-Pick", false, function(on)
+				stopCopyPicker()
+				if not on then return end
+				local copySvc = Services:FindFirstChild("CopyService")
+				local eff = copySvc and copySvc:FindFirstChild("RE") and copySvc.RE:FindFirstChild("Effects")
+				if not eff then return end
+				copyConn = eff.OnClientEvent:Connect(function(ev, moveList, selectRemote)
+					if ev ~= "PromptWheel" or type(moveList) ~= "table" or typeof(selectRemote) ~= "Instance" then
+						return
+					end
+					local chosen = nil
+					if copyPref ~= "First Available" then
+						for _, entry in ipairs(moveList) do
+							if type(entry) == "table" and entry[1] == copyPref then
+								chosen = entry[1]
+								break
 							end
-
-							return
 						end
 					end
+					if not chosen and type(moveList[1]) == "table" then
+						chosen = moveList[1][1]
+					end
+					if chosen and selectRemote.Parent then
+						task.defer(function()
+							if selectRemote.Parent then
+								pcall(function() selectRemote:FireServer(chosen) end)
+							end
+						end)
+					end
 				end)
-			else
-				game:GetService("RunService"):UnbindFromRenderStep("Auto-Air")
-			end
-		end)
+			end)
+		end
 
 		local connection3
 		local lastAdaptUltTime = 0
@@ -7891,6 +6470,65 @@ do
 				end
 			end
 		end)
+		do
+			local feverVarConn = nil
+			local feverVarActive = false
+			local lastFeverFire = 0
+
+			local function stopFeverVariant()
+				feverVarActive = false
+				if feverVarConn then
+					pcall(function() feverVarConn:Disconnect() end)
+					feverVarConn = nil
+				end
+			end
+			__NS_REG(stopFeverVariant)
+
+			Auto:AddToggle("Auto Fever Breaker Variant", false, function(on)
+				stopFeverVariant()
+				if not on then return end
+				feverVarActive = true
+
+				local fbSvc = Services:FindFirstChild("FeverBreakerService")
+				local fbEff = fbSvc and fbSvc:FindFirstChild("RE") and fbSvc.RE:FindFirstChild("Effects")
+				if not fbEff then return end
+
+				local cachedTC = nil
+				pcall(function()
+					local Knit = require(game:GetService("ReplicatedStorage").Knit.Knit)
+					cachedTC = Knit.GetController("ToolController")
+				end)
+
+				feverVarConn = fbEff.OnClientEvent:Connect(function(ev, caster)
+					if not feverVarActive or ev ~= "Startup" then return end
+					local myChar = Players.LocalPlayer.Character
+					if not myChar or caster ~= myChar or myChar:GetAttribute("Dead") then return end
+
+					local now = os.clock()
+					if (now - lastFeverFire) < 0.35 then return end
+					lastFeverFire = now
+
+					task.spawn(function()
+						task.wait(0.025 + math.random() * 0.025)
+						if not feverVarActive or not myChar.Parent or myChar:GetAttribute("Dead") then
+							return
+						end
+						local ms = myChar:FindFirstChild("Moveset")
+						local shutterMove = ms and ms:FindFirstChild("Shutter Doors")
+						local sdSvc = Services:FindFirstChild("ShutterDoorService")
+						local sdAct = sdSvc and sdSvc:FindFirstChild("RE") and sdSvc.RE:FindFirstChild("Activated")
+						if not (shutterMove and sdAct) then return end
+
+						local tgt = nil
+						if cachedTC and cachedTC.GetTarget then
+							local okT, resT = pcall(function() return cachedTC:GetTarget() end)
+							if okT then tgt = resT end
+						end
+						pcall(function() sdAct:FireServer(shutterMove, tgt) end)
+					end)
+				end)
+			end)
+		end
 		Combat:AddSection("Combat Defense")
 		Combat:AddToggle("Silent animations", false, function(silentAnimOn)
 			if silentAnimOn then
@@ -7908,7 +6546,6 @@ do
 				_G.SilentANIM = nil
 			end
 		end)
-		-- === Big Smoke Special (Client-Source Hooks) ===
 		do
 			local function pickBestEnemyHRP(maxDist)
 				local myChar = Players.LocalPlayer.Character
@@ -7945,7 +6582,6 @@ do
 				return bestHRP
 			end
 
-			-- 1) True Silent Aim via Remotes.GetClient (camera CFrame spoof without moving camera)
 			local silentAimConn = nil
 			local disabledGetClientConns = {}
 			Combat:AddToggle("Silent Aim (GetClient)", false, function(on)
@@ -7981,140 +6617,294 @@ do
 				end
 			end)
 
-			-- 2) Instant QTE Win (Hiromi Final Judgement / BeamQTE direct mobile button signal spam)
-			local instantQteConn = nil
+			local instantQteConns = {}
+			local instantQteActive = false
+			local function clearInstantQte()
+				instantQteActive = false
+				for _, c in ipairs(instantQteConns) do pcall(function() c:Disconnect() end) end
+				table.clear(instantQteConns)
+			end
+			__NS_REG(clearInstantQte)
+
+			local function pumpQteRemote(qteRemote)
+				if typeof(qteRemote) ~= "Instance" or not qteRemote:IsA("RemoteEvent") then return end
+				task.spawn(function()
+					local t0 = os.clock()
+					while instantQteActive and qteRemote.Parent and (os.clock() - t0) < 12 do
+						pcall(function() qteRemote:FireServer(true) end)
+						task.wait(0.03)
+					end
+				end)
+			end
+
 			Combat:AddToggle("Instant QTE Win (Hiromi/Beam)", false, function(on)
-				if instantQteConn then
-					instantQteConn:Disconnect()
-					instantQteConn = nil
+				clearInstantQte()
+				if not on then return end
+				instantQteActive = true
+
+				local fjSvc = Services:FindFirstChild("FinalJudgementService")
+				local fjEff = fjSvc and fjSvc:FindFirstChild("RE") and fjSvc.RE:FindFirstChild("Effects")
+				if fjEff then
+					table.insert(instantQteConns, fjEff.OnClientEvent:Connect(function(ev, qteRemote)
+						if ev == "QTE" then pumpQteRemote(qteRemote) end
+					end))
 				end
-				if on then
-					instantQteConn = RunService.Heartbeat:Connect(function()
-						local pg = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
-						if not pg then return end
-						for _, gui in ipairs(pg:GetChildren()) do
-							if gui.Name == "QTE" or gui.Name == "BeamQTE" then
-								local mob = gui:FindFirstChild("QTE_MOBILE")
-								if mob then
-									for _ = 1, 6 do
-										fireButtonConnections(mob)
+
+				local bmSvc = Services:FindFirstChild("BeamService")
+				local bmEff = bmSvc and bmSvc:FindFirstChild("RE") and bmSvc.RE:FindFirstChild("Effects")
+				if bmEff then
+					table.insert(instantQteConns, bmEff.OnClientEvent:Connect(function(ev, qteRemote)
+						if ev == "ClashQTE" then pumpQteRemote(qteRemote) end
+					end))
+				end
+			end)
+
+			local skillAimConns = {}
+			local skillAimActive = false
+			local function clearSkillAim()
+				skillAimActive = false
+				for _, c in ipairs(skillAimConns) do pcall(function() c:Disconnect() end) end
+				table.clear(skillAimConns)
+			end
+			__NS_REG(clearSkillAim)
+
+			local function writeFloat16(buf, byteOffset, val)
+				local bitOffset = byteOffset * 8
+				if val == 0 then
+					buffer.writebits(buf, bitOffset, 16, 0)
+				elseif val >= 65520 then
+					buffer.writebits(buf, bitOffset, 16, 31744)
+				elseif val <= -65520 then
+					buffer.writebits(buf, bitOffset, 16, 64512)
+				elseif val == val then
+					local sign = 0
+					if val < 0 then val = -val; sign = 1 end
+					local m, e = math.frexp(val)
+					buffer.writebits(buf, bitOffset, 10, m * 2048 - 1023.5)
+					buffer.writebits(buf, bitOffset + 10, 5, e + 14)
+					buffer.writebits(buf, bitOffset + 15, 1, sign)
+				else
+					buffer.writebits(buf, bitOffset, 16, 31745)
+				end
+			end
+
+			local function snapToGround(pos)
+				if _G.MapParams then
+					local hit = workspace:Raycast(pos + Vector3.new(0, 2, 0), Vector3.new(0, -300, 0), _G.MapParams)
+					if hit then return hit.Position end
+				end
+				return pos
+			end
+
+			local function hookEffects(svcName, handler)
+				local svc = Services:FindFirstChild(svcName)
+				local eff = svc and svc:FindFirstChild("RE") and svc.RE:FindFirstChild("Effects")
+				if eff then
+					table.insert(skillAimConns, eff.OnClientEvent:Connect(handler))
+				end
+			end
+
+			Combat:AddToggle("Skill Auto-Aim (Rika/BloodEdge)", false, function(on)
+				clearSkillAim()
+				if not on then return end
+				skillAimActive = true
+
+				hookEffects("RikaThrowService", function(ev, trackRemote, thrownPart)
+					if ev == "TrackCamera" and typeof(trackRemote) == "Instance" and thrownPart then
+						task.spawn(function()
+							while skillAimActive and trackRemote.Parent and not trackRemote:GetAttribute("Disabled") do
+								local targetHRP = pickBestEnemyHRP(300)
+								if targetHRP and thrownPart.Parent then
+									local dir = targetHRP.Position - thrownPart.Position
+									if dir.Magnitude > 0.1 then
+										pcall(function() trackRemote:FireServer(dir.Unit) end)
 									end
 								end
+								RunService.Heartbeat:Wait()
 							end
+						end)
+					end
+				end)
+
+				hookEffects("BloodEdgeService", function(ev, caster, _, slamRemote)
+					if ev == "Dash" and caster == Players.LocalPlayer.Character and typeof(slamRemote) == "Instance" then
+						task.spawn(function()
+							task.wait(0.15)
+							if skillAimActive and slamRemote.Parent then
+								local targetHRP = pickBestEnemyHRP(120)
+								if targetHRP then
+									pcall(function() slamRemote:FireServer(targetHRP.Position) end)
+								end
+							end
+						end)
+					end
+				end)
+
+				hookEffects("OrbitalStrikeService", function(ev, caster, aimRemote, stateObj)
+					if ev == "Aim" and caster == Players.LocalPlayer.Character and typeof(aimRemote) == "Instance" then
+						task.spawn(function()
+							while skillAimActive and aimRemote.Parent and (not stateObj or stateObj.Parent) do
+								local targetHRP = pickBestEnemyHRP(400)
+								if targetHRP then
+									pcall(function() aimRemote:FireServer(snapToGround(targetHRP.Position)) end)
+								end
+								RunService.Heartbeat:Wait()
+							end
+						end)
+					end
+				end)
+
+				hookEffects("HouseService", function(ev, stateBool, aimRemote)
+					if ev == "Hitbox" and typeof(aimRemote) == "Instance" then
+						task.spawn(function()
+							while skillAimActive and aimRemote.Parent and (not stateBool or stateBool.Parent) do
+								local targetHRP = pickBestEnemyHRP(220)
+								if targetHRP then
+									pcall(function() aimRemote:FireServer(snapToGround(targetHRP.Position)) end)
+								end
+								RunService.Heartbeat:Wait()
+							end
+						end)
+					end
+				end)
+
+				hookEffects("RoadRageService", function(ev, aimRemote)
+					if ev == "Hitbox" and typeof(aimRemote) == "Instance" then
+						task.spawn(function()
+							while skillAimActive and aimRemote.Parent do
+								local targetHRP = pickBestEnemyHRP(220)
+								if targetHRP then
+									pcall(function() aimRemote:FireServer(snapToGround(targetHRP.Position)) end)
+								end
+								RunService.Heartbeat:Wait()
+							end
+						end)
+					end
+				end)
+
+				hookEffects("CursedBudsService", function(ev, caster, _, aimRemote)
+					if ev == "Appear" and caster == Players.LocalPlayer.Character and typeof(aimRemote) == "Instance" then
+						task.spawn(function()
+							while skillAimActive and aimRemote.Parent do
+								local targetHRP = pickBestEnemyHRP(300)
+								if targetHRP then
+									pcall(function() aimRemote:FireServer(targetHRP.Position) end)
+								end
+								RunService.Heartbeat:Wait()
+							end
+						end)
+					end
+				end)
+
+				hookEffects("RootRampageService", function(ev, plr, _, aimRemote)
+					if ev == "Roots" and plr == Players.LocalPlayer and typeof(aimRemote) == "Instance" then
+						task.spawn(function()
+							while skillAimActive and aimRemote.Parent do
+								local myChar = Players.LocalPlayer.Character
+								local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
+								local targetHRP = pickBestEnemyHRP(220)
+								if myHRP and targetHRP then
+									local dir = targetHRP.Position - myHRP.Position
+									if dir.Magnitude > 0.1 then
+										pcall(function() aimRemote:FireServer(dir.Unit) end)
+									end
+								end
+								RunService.Heartbeat:Wait()
+							end
+						end)
+					end
+				end)
+
+				hookEffects("UltraCannonService", function(ev, _, _, aimRemote, ownerChar)
+					if ev == "Start" and ownerChar == Players.LocalPlayer.Character and typeof(aimRemote) == "Instance" then
+						task.spawn(function()
+							while skillAimActive and aimRemote.Parent do
+								local targetHRP = pickBestEnemyHRP(160)
+								if targetHRP then
+									pcall(function() aimRemote:FireServer(targetHRP.Position) end)
+								end
+								RunService.Heartbeat:Wait()
+							end
+						end)
+					end
+				end)
+
+				hookEffects("MeiMeiService", function(ev, caster, crowModel, aimRemote)
+					if ev == "CrowUltimate" and caster == Players.LocalPlayer.Character and typeof(aimRemote) == "Instance" then
+						task.spawn(function()
+							while skillAimActive and aimRemote.Parent and crowModel and crowModel.Parent and crowModel:GetAttribute("InControl") do
+								local targetHRP = pickBestEnemyHRP(350)
+								if targetHRP then
+									pcall(function() aimRemote:FireServer(targetHRP.Position) end)
+								end
+								RunService.Heartbeat:Wait()
+							end
+						end)
+					end
+				end)
+
+				if buffer and buffer.writebits then
+					hookEffects("SwiftKickService", function(ev, camRemote)
+						if ev == "UpdateCamera" and typeof(camRemote) == "Instance" then
+							task.spawn(function()
+								while skillAimActive and camRemote.Parent do
+									local myChar = Players.LocalPlayer.Character
+									local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
+									local targetHRP = pickBestEnemyHRP(160)
+									if myHRP and targetHRP then
+										local dir = targetHRP.Position - myHRP.Position
+										if dir.Magnitude > 0.1 then
+											local u = dir.Unit
+											local buf = buffer.create(6)
+											writeFloat16(buf, 0, u.X)
+											writeFloat16(buf, 2, u.Y)
+											writeFloat16(buf, 4, u.Z)
+											pcall(function() camRemote:FireServer(buf) end)
+										end
+									end
+									RunService.Heartbeat:Wait()
+								end
+							end)
 						end
 					end)
 				end
-			end)
 
-			-- 3) Skill Auto-Aim (Rika Throw tracking + Choso Blood Edge instant target lock)
-			local skillAimConns = {}
-			Combat:AddToggle("Skill Auto-Aim (Rika/BloodEdge)", false, function(on)
-				for _, c in ipairs(skillAimConns) do
-					pcall(function() c:Disconnect() end)
-				end
-				table.clear(skillAimConns)
-				if not on then return end
-
-				local rikaSvc = Services:FindFirstChild("RikaThrowService")
-				if rikaSvc and rikaSvc:FindFirstChild("RE") and rikaSvc.RE:FindFirstChild("Effects") then
-					table.insert(skillAimConns, rikaSvc.RE.Effects.OnClientEvent:Connect(function(ev, trackRemote, thrownPart)
-						if ev == "TrackCamera" and typeof(trackRemote) == "Instance" and thrownPart then
-							task.spawn(function()
-								while trackRemote.Parent and not trackRemote:GetAttribute("Disabled") do
-									local targetHRP = pickBestEnemyHRP(300)
-									if targetHRP and thrownPart.Parent then
-										local dir = targetHRP.Position - thrownPart.Position
-										if dir.Magnitude > 0.1 then
-											pcall(function() trackRemote:FireServer(dir.Unit) end)
-										end
-									end
-									task.wait()
-								end
-							end)
-						end
-					end))
-				end
-
-				local bloodSvc = Services:FindFirstChild("BloodEdgeService")
-				if bloodSvc and bloodSvc:FindFirstChild("RE") and bloodSvc.RE:FindFirstChild("Effects") then
-					table.insert(skillAimConns, bloodSvc.RE.Effects.OnClientEvent:Connect(function(ev, caster, _, slamRemote)
-						if ev == "Dash" and caster == Players.LocalPlayer.Character and typeof(slamRemote) == "Instance" then
-							task.spawn(function()
-								task.wait(0.15)
-								if slamRemote.Parent then
-									local targetHRP = pickBestEnemyHRP(120)
-									if targetHRP then
-										pcall(function() slamRemote:FireServer(targetHRP.Position) end)
-									end
-								end
-							end)
-						end
-					end))
-				end
-			end)
-		end
-		Combat:AddToggle("Aim Assist", false, function(aimAssistOn)
-			local ok, result = pcall(function()
-				return require(game:GetService("ReplicatedStorage").Knit.Knit)
-			end)
-
-			if not ok or not result then
-				return
-			end
-
-			ToolController = result.GetController("ToolController")
-
-			local GetTarget = ToolController.GetTarget
-			local GetMouseTarget = ToolController.GetMouseTarget
-
-			if aimAssistOn then
-				ToolController.GetTarget = function()
-					local Character = game.Players.LocalPlayer.Character
-
-					if not Character then
-						return nil
-					end
-
-					local HumanoidRootPart = Character:FindFirstChild("HumanoidRootPart")
-
-					if not HumanoidRootPart then
-						return nil
-					end
-
-					local nearestAimTarget
-					local huge = math.huge
-
-					for _, v in workspace.Characters:GetChildren() do
-						if v ~= Character then
-							local HumanoidRootPart2 = v:FindFirstChild("HumanoidRootPart")
-							local Humanoid = v:FindFirstChildOfClass("Humanoid")
-
-							if HumanoidRootPart2 and Humanoid and Humanoid.Health > 0 then
-								local Magnitude = (HumanoidRootPart.Position - HumanoidRootPart2.Position).Magnitude
-
-								if Magnitude < huge then
-									huge = Magnitude
-									nearestAimTarget = v
-								end
+				hookEffects("ItemService", function(ev, caster, _, _, aimRemote)
+					if ev == "SnowballAim" and caster == Players.LocalPlayer.Character and typeof(aimRemote) == "Instance" and aimRemote.Parent then
+						local myHRP = caster:FindFirstChild("HumanoidRootPart")
+						local targetHRP = pickBestEnemyHRP(160)
+						if myHRP and targetHRP then
+							local dir = targetHRP.Position - myHRP.Position
+							if dir.Magnitude > 0.1 then
+								pcall(function() aimRemote:FireServer(dir.Unit) end)
 							end
 						end
 					end
+				end)
 
-					return nearestAimTarget
-				end
-				ToolController.GetMouseTarget = function(tcSelf, aimRange)
-					local target = tcSelf:GetTarget()
-
-					if target and target:FindFirstChild("HumanoidRootPart") and not target:GetAttribute("Dead") then
-						return target.HumanoidRootPart.Position
+				hookEffects("DroneStrikeService", function(ev, caster, stateObj, aimRemote)
+					if ev == "Aim" and caster == Players.LocalPlayer.Character and typeof(aimRemote) == "Instance" then
+						task.spawn(function()
+							while skillAimActive and aimRemote.Parent and stateObj and stateObj.Parent and not stateObj:GetAttribute("Fired") do
+								local myHRP = caster:FindFirstChild("HumanoidRootPart")
+								local targetHRP = pickBestEnemyHRP(180)
+								if myHRP and targetHRP then
+									local curDist = stateObj:GetAttribute("Distance") or 20
+									local toTarget = targetHRP.Position - myHRP.Position
+									local flatDist = Vector3.new(toTarget.X, 0, toTarget.Z).Magnitude
+									local zDelta = math.clamp((curDist - flatDist) * 0.25, -1, 1)
+									pcall(function() aimRemote:FireServer(Vector3.new(0, 0, zDelta)) end)
+								end
+								RunService.Heartbeat:Wait()
+							end
+						end)
 					end
-
-					return GetMouseTarget(tcSelf, aimRange)
-				end
-			else
-				ToolController.GetTarget = GetTarget
-				ToolController.GetMouseTarget = GetMouseTarget
-			end
+				end)
+			end)
+		end
+		getgenv().__AIM_ASSIST_ON = false
+		Combat:AddToggle("Aim Assist", false, function(aimAssistOn)
+			getgenv().__AIM_ASSIST_ON = aimAssistOn
 		end)
 	end
 
@@ -8143,49 +6933,35 @@ do
 		genv.FrontDashDist = genv.FrontDashDist or 100
 		genv.SideDashDist = genv.SideDashDist or 100
 
-		Combat:AddToggle("Modify Dash Distance", false, function(on)
-			uDashDist = on
-		end)
-		Combat:AddSlider("Front Dash Distance (%)", 0, 600, genv.FrontDashDist, function(v)
-			getgenv().FrontDashDist = v
-		end)
-		Combat:AddLabel("Original Front Dash: 100%")
-		Combat:AddSlider("Dash Distance (%)", 0, 600, genv.SideDashDist, function(v)
-			getgenv().SideDashDist = v
-		end)
-		Combat:AddLabel("Original Dash: 100%")
-
-		local ReplicatedStorage = game:GetService("ReplicatedStorage")
-		local Debris = game:GetService("Debris")
-		local ok, result = pcall(function()
-			return require(game.Players.LocalPlayer.PlayerScripts.Controllers.Character.MovementController)
-		end)
-
 		local frontDashUntil = 0
 		local sideDashUntil = 0
+		local dashDistConn = nil
+		local dashLastChar = nil
+		local dashLastPos = nil
 
-		do
-			local lastChar = nil
-			local lastPos = nil
+		local function setDashDistEnabled(on)
+			uDashDist = on
+			if dashDistConn then
+				dashDistConn:Disconnect()
+				dashDistConn = nil
+			end
+			dashLastChar = nil
+			dashLastPos = nil
+			if not on then return end
 
-			RunService.Heartbeat:Connect(function()
-				local char = game.Players.LocalPlayer.Character
+			dashDistConn = RunService.Heartbeat:Connect(function()
+				local char = Players.LocalPlayer.Character
 				local hrp = char and char:FindFirstChild("HumanoidRootPart")
 				if not (char and hrp) then
-					lastChar = nil
-					lastPos = nil
+					dashLastChar = nil
+					dashLastPos = nil
 					return
 				end
 
 				local curPos = hrp.Position
-				if char ~= lastChar or not lastPos then
-					lastChar = char
-					lastPos = curPos
-					return
-				end
-
-				if not uDashDist then
-					lastPos = curPos
+				if char ~= dashLastChar or not dashLastPos then
+					dashLastChar = char
+					dashLastPos = curPos
 					return
 				end
 
@@ -8197,7 +6973,7 @@ do
 				if interrupted then
 					frontDashUntil = 0
 					sideDashUntil = 0
-					lastPos = curPos
+					dashLastPos = curPos
 					return
 				end
 
@@ -8219,7 +6995,7 @@ do
 				if mode then
 					local pct = (mode == "Front") and (getgenv().FrontDashDist or 100) or (getgenv().SideDashDist or 100)
 					local mult = pct / 100
-					local step = Vector3.new(curPos.X - lastPos.X, 0, curPos.Z - lastPos.Z)
+					local step = Vector3.new(curPos.X - dashLastPos.X, 0, curPos.Z - dashLastPos.Z)
 					local mag = step.Magnitude
 
 					if mag > 0.001 and mag < 25 and math.abs(mult - 1) > 0.001 then
@@ -8239,9 +7015,25 @@ do
 					end
 				end
 
-				lastPos = hrp.Position
+				dashLastPos = hrp.Position
 			end)
 		end
+
+		Combat:AddToggle("Modify Dash Distance", false, setDashDistEnabled)
+		Combat:AddSlider("Front Dash Distance (%)", 0, 600, genv.FrontDashDist, function(v)
+			getgenv().FrontDashDist = v
+		end)
+		Combat:AddLabel("Original Front Dash: 100%")
+		Combat:AddSlider("Dash Distance (%)", 0, 600, genv.SideDashDist, function(v)
+			getgenv().SideDashDist = v
+		end)
+		Combat:AddLabel("Original Dash: 100%")
+
+		local ReplicatedStorage = game:GetService("ReplicatedStorage")
+		local Debris = game:GetService("Debris")
+		local ok, result = pcall(function()
+			return require(game.Players.LocalPlayer.PlayerScripts.Controllers.Character.MovementController)
+		end)
 
 		if ok and result then
 			local lastDashTime = 0
@@ -8452,17 +7244,32 @@ do
 		end)
 	end
 
-	Combat:AddToggle("Anti Ragdoll", false, function(antiRagdollOn)
-		if antiRagdollOn == true then
-			game:GetService("RunService"):BindToRenderStep("Anti-Ragdoll", 0, function()
-				if game.Players.LocalPlayer.Character:GetAttribute("Ragdoll") == 1 then
-					game.Players.LocalPlayer.Character:SetAttribute("Ragdoll", 0)
-				end
-			end)
-		else
-			game:GetService("RunService"):UnbindFromRenderStep("Anti-Ragdoll")
+	do
+		local antiRagConns = {}
+		local function clearAntiRag()
+			for _, c in ipairs(antiRagConns) do pcall(function() c:Disconnect() end) end
+			table.clear(antiRagConns)
 		end
-	end)
+		__NS_REG(clearAntiRag)
+
+		Combat:AddToggle("Anti Ragdoll", false, function(antiRagdollOn)
+			clearAntiRag()
+			if not antiRagdollOn then return end
+			local function bindRagChar(ch)
+				if not (ch and ch.Parent) then return end
+				local function clearIfRag()
+					local r = ch:GetAttribute("Ragdoll")
+					if type(r) == "number" and r > 0 then
+						pcall(function() ch:SetAttribute("Ragdoll", 0) end)
+					end
+				end
+				clearIfRag()
+				table.insert(antiRagConns, ch:GetAttributeChangedSignal("Ragdoll"):Connect(clearIfRag))
+			end
+			table.insert(antiRagConns, Players.LocalPlayer.CharacterAdded:Connect(bindRagChar))
+			if Players.LocalPlayer.Character then bindRagChar(Players.LocalPlayer.Character) end
+		end)
+	end
 
 	do
 		local antiCounterBlocking = false
@@ -8680,21 +7487,52 @@ do
 	}, function(selectedStuns)
 		_G.StunMethod = selectedStuns
 	end, true, { "Stun" })
-	Combat:AddToggle("Anti Stun", false, function(antiStunOn)
-		if antiStunOn then
-			game:GetService("RunService"):BindToRenderStep("Anti-Stun", 0, function()
-				for _, v in ipairs(_G.StunMethod) do
-					local stunFlag = game.Players.LocalPlayer.Character:FindFirstChild("Info"):FindFirstChild(v)
+	do
+		local antiStunConns = {}
+		local antiStunActive = false
+		local function clearAntiStun()
+			antiStunActive = false
+			for _, c in ipairs(antiStunConns) do pcall(function() c:Disconnect() end) end
+			table.clear(antiStunConns)
+		end
+		__NS_REG(clearAntiStun)
 
-					if stunFlag then
-						stunFlag:Destroy()
+		local function shouldStripStun(name)
+			local methods = _G.StunMethod
+			return type(methods) == "table" and (methods[name] == true or table.find(methods, name) ~= nil)
+		end
+
+		Combat:AddToggle("Anti Stun", false, function(antiStunOn)
+			clearAntiStun()
+			if not antiStunOn then return end
+			antiStunActive = true
+
+			local function bindStunChar(ch)
+				if not (antiStunActive and ch and ch.Parent) then return end
+				local inf = ch:FindFirstChild("Info") or ch:WaitForChild("Info", 5)
+				if not (antiStunActive and inf and inf.Parent) then return end
+
+				local function checkChild(child)
+					if antiStunActive and child and shouldStripStun(child.Name) then
+						task.defer(function()
+							if antiStunActive and child and child.Parent then
+								pcall(function() child:Destroy() end)
+							end
+						end)
 					end
 				end
-			end)
-		else
-			game:GetService("RunService"):UnbindFromRenderStep("Anti-Stun")
-		end
-	end)
+				for _, c in ipairs(inf:GetChildren()) do checkChild(c) end
+				table.insert(antiStunConns, inf.ChildAdded:Connect(checkChild))
+			end
+
+			table.insert(antiStunConns, Players.LocalPlayer.CharacterAdded:Connect(function(ch)
+				task.spawn(bindStunChar, ch)
+			end))
+			if Players.LocalPlayer.Character then
+				task.spawn(bindStunChar, Players.LocalPlayer.Character)
+			end
+		end)
+	end
 	Teleports:AddSection("Patched currenctly")
 	Teleports:AddButton("Blue Building", function()
 		safeTeleport(CFrame.new(43, 183, 141))
@@ -9314,41 +8152,514 @@ do
 		local Emotes = Extra:AddDropdown("Emotes", emoteNames, function(selectedEmoteName)
 			selectedEmoteSlot = emoteSlotMap[selectedEmoteName]
 		end, false, "Select")
-		local emoteButtonCache = {}
+		Extra:AddToggle("UI Low-FX (Static Glass)", false, function(on)
+			getgenv().UI_LowFX = on
+		end)
 
-		RunService.Heartbeat:Connect(function()
-			for _, child in ipairs(Emote:GetChildren()) do
-				if string.find(child.Name, "Page") then
-					for _, child2 in ipairs(child:GetChildren()) do
-						if child2:FindFirstChild("EmoteName") then
-							local Text = child2.EmoteName.Text
-							local prevEmoteName = emoteButtonCache[child2]
+		do
+			local ENDLAG_STRIP_FLAGS = {
+				Stun = true,
+				NoSprint = true,
+				NoJump = true,
+				NoDash = true,
+				NoParkour = true,
+				DisableChase = true,
+			}
+			local MIN_ACTIVE_BEFORE_WHIFF_STUN = 0.12 
+			local POST_SKILL_WINDOW = 0.65         
+			local DAMAGE_GRACE_SEC = 0.35      
 
-							if Text ~= "None" and Text ~= prevEmoteName then
-								if prevEmoteName then
-									Emotes:RemoveOption(prevEmoteName)
-									emoteSlotMap[prevEmoteName] = nil
+			local noEndLagEnabled = false
+			local noEndLagConns = {}
+			local tempAllowDashTag = nil
 
-									for i = #emoteNames, 1, -1 do
-										if emoteNames[i] == prevEmoteName then
-											table.remove(emoteNames, i)
+			local function destroyAllowDashTag()
+				if tempAllowDashTag and tempAllowDashTag.Parent then
+					pcall(function() tempAllowDashTag:Destroy() end)
+				end
+				tempAllowDashTag = nil
+			end
 
-											break
-										end
-									end
-								end
+			local function clearNoEndLag()
+				for _, c in ipairs(noEndLagConns) do
+					pcall(function() c:Disconnect() end)
+				end
+				table.clear(noEndLagConns)
+				destroyAllowDashTag()
+			end
+			__NS_REG(clearNoEndLag)
 
-								Emotes:AddOption(Text)
-								emoteSlotMap[Text] = tonumber(child2.Name)
-								emoteButtonCache[child2] = Text
-							elseif Text == "None" then
-								emoteButtonCache[child2] = Text
+			local function deferDestroy(inst)
+				task.defer(function()
+					if noEndLagEnabled and inst and inst.Parent then
+						pcall(function() inst:Destroy() end)
+					end
+				end)
+			end
+
+			local function bindNoEndLagChar(character)
+				if not (noEndLagEnabled and character and character.Parent) then return end
+
+				local infoFolder = character:FindFirstChild("Info") or character:WaitForChild("Info", 5)
+				local hum = character:FindFirstChildOfClass("Humanoid") or character:WaitForChild("Humanoid", 5)
+				if not (noEndLagEnabled and infoFolder and infoFolder.Parent and hum) then return end
+
+				local inSkillCount = 0
+				local inSkillStart = 0
+				local lastSkillEnd = 0
+				local inWhiffEndLag = false
+				local lastHealth = hum.Health
+				local lastDamagedAt = 0
+
+				for _, c in ipairs(infoFolder:GetChildren()) do
+					if c.Name == "InSkill" then
+						inSkillCount += 1
+						inSkillStart = os.clock()
+					end
+				end
+
+				local function isEnemyHitState()
+					if (os.clock() - lastDamagedAt) <= DAMAGE_GRACE_SEC then
+						return true
+					end
+					local rag = character:GetAttribute("Ragdoll")
+					if type(rag) == "number" and rag > 0 then
+						return true
+					end
+					if infoFolder:FindFirstChild("Knockback") then
+						return true
+					end
+					return false
+				end
+
+				local function stripCurrentEndLagTags()
+					for _, c in ipairs(infoFolder:GetChildren()) do
+						if ENDLAG_STRIP_FLAGS[c.Name] then
+							deferDestroy(c)
+						end
+					end
+					if character:GetAttribute("Stun") then
+						pcall(function() character:SetAttribute("Stun", nil) end)
+					end
+				end
+
+				local function enableTempAllowDash()
+					if not (infoFolder and infoFolder.Parent) then return end
+					if not infoFolder:FindFirstChild("AllowDashInSkill") then
+						local tag = Instance.new("BoolValue")
+						tag.Name = "AllowDashInSkill"
+						tag.Value = true
+						tag.Parent = infoFolder
+						tempAllowDashTag = tag
+					end
+				end
+
+				table.insert(noEndLagConns, hum.HealthChanged:Connect(function(newHp)
+					if newHp < lastHealth - 0.01 then
+						lastDamagedAt = os.clock()
+						inWhiffEndLag = false
+						destroyAllowDashTag()
+					end
+					lastHealth = newHp
+				end))
+
+				table.insert(noEndLagConns, character:GetAttributeChangedSignal("Stun"):Connect(function()
+					if not noEndLagEnabled or not character:GetAttribute("Stun") then return end
+					if isEnemyHitState() then return end
+					local inPostWindow = (inSkillCount == 0) and (lastSkillEnd > 0) and ((os.clock() - lastSkillEnd) <= POST_SKILL_WINDOW)
+					if inWhiffEndLag or inPostWindow then
+						pcall(function() character:SetAttribute("Stun", nil) end)
+					end
+				end))
+
+				table.insert(noEndLagConns, infoFolder.ChildAdded:Connect(function(child)
+					if not noEndLagEnabled or not child then return end
+					local name = child.Name
+
+					if name == "InSkill" then
+						if inSkillCount == 0 then
+							inSkillStart = os.clock()
+							inWhiffEndLag = false
+							destroyAllowDashTag()
+						end
+						inSkillCount += 1
+						return
+					end
+
+					if name == "Knockback" then
+						lastDamagedAt = os.clock()
+						inWhiffEndLag = false
+						destroyAllowDashTag()
+						return
+					end
+
+					if not ENDLAG_STRIP_FLAGS[name] then return end
+					if isEnemyHitState() then return end
+
+					if inSkillCount > 0 then
+						if name == "Stun" and (os.clock() - inSkillStart) >= MIN_ACTIVE_BEFORE_WHIFF_STUN then
+							inWhiffEndLag = true
+							deferDestroy(child)
+							stripCurrentEndLagTags()
+							enableTempAllowDash()
+						elseif inWhiffEndLag then
+							deferDestroy(child)
+						end
+						return
+					end
+
+					if lastSkillEnd > 0 and (os.clock() - lastSkillEnd) <= POST_SKILL_WINDOW then
+						deferDestroy(child)
+					end
+				end))
+
+				table.insert(noEndLagConns, infoFolder.ChildRemoved:Connect(function(child)
+					if not noEndLagEnabled or not child then return end
+					if child.Name == "InSkill" then
+						inSkillCount = math.max(0, inSkillCount - 1)
+						if inSkillCount == 0 then
+							inWhiffEndLag = false
+							lastSkillEnd = os.clock()
+							destroyAllowDashTag()
+							if not isEnemyHitState() then
+								stripCurrentEndLagTags()
 							end
 						end
 					end
+				end))
+			end
+
+			Extra:AddToggle("No End Lag", false, function(on)
+				noEndLagEnabled = on
+				getgenv().NoEndLag = on
+				clearNoEndLag()
+				if not on then return end
+
+				table.insert(noEndLagConns, Players.LocalPlayer.CharacterAdded:Connect(function(ch)
+					task.spawn(bindNoEndLagChar, ch)
+				end))
+				if Players.LocalPlayer.Character then
+					task.spawn(bindNoEndLagChar, Players.LocalPlayer.Character)
+				end
+			end)
+		end
+
+		do
+			local noShakeOn = false
+			local origShakerFns = nil
+			local shakerMod = nil
+			local noopShake = { StartFadeOut = function() end, StartFadeIn = function() end }
+
+			local function restoreCameraShaker()
+				noShakeOn = false
+				if shakerMod and origShakerFns then
+					shakerMod.Shake = origShakerFns.Shake
+					shakerMod.ShakeSustain = origShakerFns.ShakeSustain
+					shakerMod.ShakeOnce = origShakerFns.ShakeOnce
+					shakerMod.StartShake = origShakerFns.StartShake
 				end
 			end
-		end)
+			__NS_REG(restoreCameraShaker)
+
+			Extra:AddToggle("No Screen Shake", false, function(on)
+				local ok, mod = pcall(function()
+					return require(game:GetService("ReplicatedStorage").Modules.CameraShaker)
+				end)
+				if not (ok and type(mod) == "table") then return end
+				shakerMod = mod
+				if not origShakerFns then
+					origShakerFns = getgenv().__NS_ORIG_SHAKER or {
+						Shake = mod.Shake,
+						ShakeSustain = mod.ShakeSustain,
+						ShakeOnce = mod.ShakeOnce,
+						StartShake = mod.StartShake,
+					}
+					getgenv().__NS_ORIG_SHAKER = origShakerFns
+				end
+
+				noShakeOn = on
+				if on then
+					if mod.CurrentShaker and type(mod.CurrentShaker._camShakeInstances) == "table" then
+						table.clear(mod.CurrentShaker._camShakeInstances)
+					end
+					mod.Shake = function() return noopShake end
+					mod.ShakeSustain = function() return noopShake end
+					mod.ShakeOnce = function() return noopShake end
+					mod.StartShake = function() return noopShake end
+				else
+					restoreCameraShaker()
+				end
+			end)
+
+			local vfxConn = nil
+			local function stopLowVfx()
+				if vfxConn then pcall(function() vfxConn:Disconnect() end); vfxConn = nil end
+			end
+			__NS_REG(stopLowVfx)
+
+			local function muteVfxObj(obj)
+				if obj:IsA("ParticleEmitter") then
+					obj.Enabled = false
+					obj.Rate = 0
+				elseif obj:IsA("Trail") or obj:IsA("Beam") then
+					obj.Enabled = false
+				end
+			end
+
+			Extra:AddToggle("Combat FPS Booster (Low VFX)", false, function(on)
+				stopLowVfx()
+				if not on then return end
+				local eff = workspace:FindFirstChild("Effects")
+				if not eff then return end
+				for _, d in ipairs(eff:GetDescendants()) do muteVfxObj(d) end
+				vfxConn = eff.DescendantAdded:Connect(muteVfxObj)
+			end)
+
+			local customFovOn = false
+			local customFovVal = 70
+			local origFovVal = workspace.CurrentCamera and workspace.CurrentCamera.FieldOfView or 70
+			local fovConn = nil
+			local function stopCustomFov()
+				customFovOn = false
+				if fovConn then pcall(function() fovConn:Disconnect() end); fovConn = nil end
+				if workspace.CurrentCamera then
+					pcall(function() workspace.CurrentCamera.FieldOfView = origFovVal end)
+				end
+			end
+			__NS_REG(stopCustomFov)
+
+			Extra:AddToggle("Custom FOV", false, function(on)
+				if fovConn then pcall(function() fovConn:Disconnect() end); fovConn = nil end
+				customFovOn = on
+				local cam = workspace.CurrentCamera
+				if not cam then return end
+				if on then
+					origFovVal = cam.FieldOfView
+					cam.FieldOfView = customFovVal
+					fovConn = cam:GetPropertyChangedSignal("FieldOfView"):Connect(function()
+						if customFovOn and math.abs(cam.FieldOfView - customFovVal) > 0.1 then
+							cam.FieldOfView = customFovVal
+						end
+					end)
+				else
+					cam.FieldOfView = origFovVal
+				end
+			end)
+			Extra:AddSlider("FOV Value", 50, 120, 70, function(v)
+				customFovVal = v
+				if customFovOn and workspace.CurrentCamera then
+					workspace.CurrentCamera.FieldOfView = v
+				end
+			end)
+
+			local Lighting = game:GetService("Lighting")
+			local savedLight = nil
+			local fbConn = nil
+			local fbActive = false
+
+			local function applyFullbright()
+				Lighting.Brightness = 2
+				Lighting.ClockTime = 14
+				Lighting.FogEnd = 100000
+				Lighting.GlobalShadows = false
+				Lighting.Ambient = Color3.fromRGB(140, 140, 140)
+				Lighting.OutdoorAmbient = Color3.fromRGB(160, 160, 160)
+			end
+
+			local function restoreFullbright()
+				fbActive = false
+				if fbConn then pcall(function() fbConn:Disconnect() end); fbConn = nil end
+				if savedLight then
+					pcall(function()
+						Lighting.Brightness = savedLight.Brightness
+						Lighting.ClockTime = savedLight.ClockTime
+						Lighting.FogEnd = savedLight.FogEnd
+						Lighting.GlobalShadows = savedLight.GlobalShadows
+						Lighting.Ambient = savedLight.Ambient
+						Lighting.OutdoorAmbient = savedLight.OutdoorAmbient
+					end)
+					savedLight = nil
+				end
+			end
+			__NS_REG(restoreFullbright)
+
+			Extra:AddToggle("Fullbright", false, function(on)
+				if on then
+					if not savedLight then
+						savedLight = {
+							Brightness = Lighting.Brightness,
+							ClockTime = Lighting.ClockTime,
+							FogEnd = Lighting.FogEnd,
+							GlobalShadows = Lighting.GlobalShadows,
+							Ambient = Lighting.Ambient,
+							OutdoorAmbient = Lighting.OutdoorAmbient,
+						}
+					end
+					fbActive = true
+					applyFullbright()
+					if not fbConn then
+						fbConn = Lighting.Changed:Connect(function(prop)
+							if fbActive and (prop == "Brightness" or prop == "ClockTime" or prop == "GlobalShadows" or prop == "FogEnd") then
+								applyFullbright()
+							end
+						end)
+					end
+				else
+					restoreFullbright()
+				end
+			end)
+
+			local fcUIS = game:GetService("UserInputService")
+			local fcActive = false
+			local fcSpeed = 60
+			local fcYaw, fcPitch = 0, 0
+			local fcPos = Vector3.zero
+			local fcSavedType = nil
+			local fcSavedBehavior = nil
+			local fcCtrl = nil
+			local fcConns = {}
+
+			local function stopFreecam()
+				if not fcActive then return end
+				fcActive = false
+				pcall(function() RunService:UnbindFromRenderStep("NS_Freecam") end)
+				for _, c in ipairs(fcConns) do pcall(function() c:Disconnect() end) end
+				table.clear(fcConns)
+				if workspace.CurrentCamera and fcSavedType then
+					pcall(function() workspace.CurrentCamera.CameraType = fcSavedType end)
+				end
+				if fcSavedBehavior then
+					pcall(function() fcUIS.MouseBehavior = fcSavedBehavior end)
+				end
+				if fcCtrl then pcall(function() fcCtrl:Enable() end) end
+			end
+			__NS_REG(stopFreecam)
+
+			local function startFreecam()
+				stopFreecam()
+				local cam = workspace.CurrentCamera
+				if not cam then return end
+				fcActive = true
+				fcSavedType = cam.CameraType
+				fcSavedBehavior = fcUIS.MouseBehavior
+				fcPos = cam.CFrame.Position
+				local rx, ry = cam.CFrame:ToEulerAnglesYXZ()
+				fcPitch, fcYaw = rx, ry
+
+				pcall(function()
+					fcCtrl = require(Players.LocalPlayer.PlayerScripts:WaitForChild("PlayerModule")):GetControls()
+					fcCtrl:Disable()
+				end)
+				cam.CameraType = Enum.CameraType.Scriptable
+
+				local rmbHeld = false
+				table.insert(fcConns, fcUIS.InputBegan:Connect(function(inp)
+					if inp.UserInputType == Enum.UserInputType.MouseButton2 then
+						rmbHeld = true
+						fcUIS.MouseBehavior = Enum.MouseBehavior.LockCurrentPosition
+					end
+				end))
+				table.insert(fcConns, fcUIS.InputEnded:Connect(function(inp)
+					if inp.UserInputType == Enum.UserInputType.MouseButton2 then
+						rmbHeld = false
+						fcUIS.MouseBehavior = Enum.MouseBehavior.Default
+					end
+				end))
+				table.insert(fcConns, fcUIS.InputChanged:Connect(function(inp)
+					if rmbHeld and inp.UserInputType == Enum.UserInputType.MouseMovement then
+						fcYaw -= inp.Delta.X * 0.004
+						fcPitch = math.clamp(fcPitch - inp.Delta.Y * 0.004, -1.52, 1.52)
+					end
+				end))
+
+				RunService:BindToRenderStep("NS_Freecam", Enum.RenderPriority.Camera.Value + 2, function(dt)
+					if not fcActive then return end
+					local cdt = math.clamp(dt, 0.0001, 0.1)
+					local rot = CFrame.fromEulerAnglesYXZ(fcPitch, fcYaw, 0)
+					local move = Vector3.zero
+					if fcUIS:IsKeyDown(Enum.KeyCode.W) then move += rot.LookVector end
+					if fcUIS:IsKeyDown(Enum.KeyCode.S) then move -= rot.LookVector end
+					if fcUIS:IsKeyDown(Enum.KeyCode.D) then move += rot.RightVector end
+					if fcUIS:IsKeyDown(Enum.KeyCode.A) then move -= rot.RightVector end
+					if fcUIS:IsKeyDown(Enum.KeyCode.E) or fcUIS:IsKeyDown(Enum.KeyCode.Space) then move += Vector3.yAxis end
+					if fcUIS:IsKeyDown(Enum.KeyCode.Q) then move -= Vector3.yAxis end
+					local spd = fcSpeed * (fcUIS:IsKeyDown(Enum.KeyCode.LeftShift) and 2.5 or 1)
+					if move.Magnitude > 0 then
+						fcPos += move.Unit * spd * cdt
+					end
+					cam.CFrame = CFrame.new(fcPos) * rot
+				end)
+			end
+
+			Extra:AddToggleKeybind("Freecam (RMB Look)", false, Enum.KeyCode.P, function(on)
+				if on then startFreecam() else stopFreecam() end
+			end)
+			Extra:AddSlider("Freecam Speed", 10, 200, 60, function(v)
+				fcSpeed = v
+			end)
+		end
+
+		local emoteButtonCache = {}
+		local watchedEmoteSlots = {}
+
+		local function syncEmoteSlot(slotObj)
+			local nameLbl = slotObj:FindFirstChild("EmoteName")
+			if not nameLbl then return end
+			local Text = nameLbl.Text
+			local prevEmoteName = emoteButtonCache[slotObj]
+
+			if Text ~= "None" and Text ~= prevEmoteName then
+				if prevEmoteName and prevEmoteName ~= "None" then
+					Emotes:RemoveOption(prevEmoteName)
+					emoteSlotMap[prevEmoteName] = nil
+					for i = #emoteNames, 1, -1 do
+						if emoteNames[i] == prevEmoteName then
+							table.remove(emoteNames, i)
+							break
+						end
+					end
+				end
+				Emotes:AddOption(Text)
+				emoteSlotMap[Text] = tonumber(slotObj.Name)
+				emoteButtonCache[slotObj] = Text
+			elseif Text == "None" then
+				emoteButtonCache[slotObj] = Text
+			end
+		end
+
+		local function watchEmoteSlot(slotObj)
+			if watchedEmoteSlots[slotObj] then return end
+			watchedEmoteSlots[slotObj] = true
+			local nameLbl = slotObj:FindFirstChild("EmoteName")
+			if nameLbl then
+				syncEmoteSlot(slotObj)
+				nameLbl:GetPropertyChangedSignal("Text"):Connect(function()
+					syncEmoteSlot(slotObj)
+				end)
+			else
+				slotObj.ChildAdded:Connect(function(ch)
+					if ch.Name == "EmoteName" then
+						syncEmoteSlot(slotObj)
+						ch:GetPropertyChangedSignal("Text"):Connect(function()
+							syncEmoteSlot(slotObj)
+						end)
+					end
+				end)
+			end
+		end
+
+		local function watchEmotePage(pageObj)
+			if not string.find(pageObj.Name, "Page") then return end
+			for _, slotObj in ipairs(pageObj:GetChildren()) do
+				watchEmoteSlot(slotObj)
+			end
+			pageObj.ChildAdded:Connect(watchEmoteSlot)
+		end
+
+		for _, pageObj in ipairs(Emote:GetChildren()) do
+			watchEmotePage(pageObj)
+		end
+		Emote.ChildAdded:Connect(watchEmotePage)
 
 		local soundboardList = {}
 		local Id
@@ -10227,44 +9538,57 @@ do
 		end)
 
 		local cooldownBillboards = {}
-		local connection4
+		local cdViewerConns = {}
+		local cdViewerActive = false
+
+		local function clearCooldownViewer()
+			cdViewerActive = false
+			for _, c in ipairs(cdViewerConns) do pcall(function() c:Disconnect() end) end
+			table.clear(cdViewerConns)
+			for _, v in pairs(cooldownBillboards) do
+				if v and v.destroy then pcall(v.destroy) end
+			end
+			table.clear(cooldownBillboards)
+		end
+		__NS_REG(clearCooldownViewer)
+
+		local function attachCooldownPlayer(player)
+			if player == Players.LocalPlayer then return end
+			local function onChar(char)
+				if not (cdViewerActive and char) then return end
+				local existing = cooldownBillboards[player]
+				if existing then
+					if existing.char == char then return end
+					if existing.destroy then pcall(existing.destroy) end
+					cooldownBillboards[player] = nil
+				end
+				local hrp = char:FindFirstChild("HumanoidRootPart") or char:WaitForChild("HumanoidRootPart", 5)
+				if not (cdViewerActive and hrp and char.Parent) then return end
+				local destroyFn = CooldownBillboard(char)
+				if destroyFn then
+					cooldownBillboards[player] = { destroy = destroyFn, char = char }
+				end
+			end
+			table.insert(cdViewerConns, player.CharacterAdded:Connect(function(ch) task.spawn(onChar, ch) end))
+			table.insert(cdViewerConns, player.CharacterRemoving:Connect(function()
+				local existing = cooldownBillboards[player]
+				if existing and existing.destroy then pcall(existing.destroy) end
+				cooldownBillboards[player] = nil
+			end))
+			if player.Character then task.spawn(onChar, player.Character) end
+		end
 
 		Extra:AddToggle("Cooldown Viewer", false, function(cdViewerOn)
-			if cdViewerOn then
-				connection4 = game:GetService("RunService").Heartbeat:Connect(function()
-					for _, player in ipairs(Players:GetPlayers()) do
-						if player ~= Players.LocalPlayer and player.Character then
-							if player.Character:FindFirstChild("HumanoidRootPart") then
-								local Character = player.Character
-								local existingEntry = cooldownBillboards[player]
-
-								if existingEntry and existingEntry.char ~= Character then
-									existingEntry.destroy()
-									cooldownBillboards[player] = nil
-								end
-
-								if not cooldownBillboards[player] then
-									cooldownBillboards[player] = {
-										destroy = CooldownBillboard(Character),
-										char = Character
-									}
-								end
-							end
-						end
-					end
-				end)
-			else
-				if connection4 then
-					connection4:Disconnect()
-					connection4 = nil
-				end
-
-				for _, v in pairs(cooldownBillboards) do
-					v.destroy()
-				end
-
-				table.clear(cooldownBillboards)
-			end
+			clearCooldownViewer()
+			if not cdViewerOn then return end
+			cdViewerActive = true
+			for _, plr in ipairs(Players:GetPlayers()) do attachCooldownPlayer(plr) end
+			table.insert(cdViewerConns, Players.PlayerAdded:Connect(attachCooldownPlayer))
+			table.insert(cdViewerConns, Players.PlayerRemoving:Connect(function(plr)
+				local existing = cooldownBillboards[plr]
+				if existing and existing.destroy then pcall(existing.destroy) end
+				cooldownBillboards[plr] = nil
+			end))
 		end)
 		CooldownBillboard = function(targetChar)
 			local playerFromCharacter = Players:GetPlayerFromCharacter(targetChar)
@@ -10457,7 +9781,7 @@ do
 				table.insert(billboardConns, Moveset.ChildRemoved:Connect(rebuildMoveBars))
 			end
 
-			targetChar.ChildAdded:Connect(function(child)
+			local charMovesetConn = targetChar.ChildAdded:Connect(function(child)
 				if child.Name == "Moveset" then
 					rebuildMoveBars()
 				end
@@ -10527,6 +9851,7 @@ do
 			billboardConns[#billboardConns + 1] = targetChar:GetAttributeChangedSignal("Evade"):Connect(updateEvadeBar)
 
 			return function()
+				if charMovesetConn then pcall(function() charMovesetConn:Disconnect() end) end
 				clearMoveBars()
 				BillboardGui:Destroy()
 
@@ -10690,19 +10015,32 @@ do
 				game.Players.LocalPlayer:FindFirstChild("PlayerGui"):FindFirstChild("TrainCountdownGui").Enabled = false
 			end
 		end)
-		Extra:AddToggle("Walk into Domains", false, function(walkDomainsOn)
-			if walkDomainsOn then
-				game:GetService("RunService"):BindToRenderStep("Walk-Domain", 0, function()
-					if game.Workspace.Domains:FindFirstChild("Domain") then
-						if game.Workspace.Domains.Domain:IsA("BasePart") then
-							game.Workspace.Domains.Domain.CanCollide = false
-						end
-					end
-				end)
-			else
-				game:GetService("RunService"):UnbindFromRenderStep("Walk-Domain")
+		do
+			local walkDomConns = {}
+			local function clearWalkDom()
+				for _, c in ipairs(walkDomConns) do pcall(function() c:Disconnect() end) end
+				table.clear(walkDomConns)
 			end
-		end)
+			__NS_REG(clearWalkDom)
+
+			Extra:AddToggle("Walk into Domains", false, function(walkDomainsOn)
+				clearWalkDom()
+				if not walkDomainsOn then return end
+				local domainsFolder = workspace:FindFirstChild("Domains")
+				if not domainsFolder then return end
+
+				local function disableDomainPart(obj)
+					if obj.Name == "Domain" and obj:IsA("BasePart") then
+						obj.CanCollide = false
+						table.insert(walkDomConns, obj:GetPropertyChangedSignal("CanCollide"):Connect(function()
+							if obj.CanCollide then obj.CanCollide = false end
+						end))
+					end
+				end
+				for _, ch in ipairs(domainsFolder:GetChildren()) do disableDomainPart(ch) end
+				table.insert(walkDomConns, domainsFolder.ChildAdded:Connect(disableDomainPart))
+			end)
+		end
 		Extra:AddToggle("Spam dash noises", false, function(spamDashNoisesOn)
 			if spamDashNoisesOn == true then
 				Notify({
@@ -11338,13 +10676,15 @@ do
 			getgenv().__TBO_BTNS_RUN = true
 			task.spawn(function()
 				while getgenv().__TBO_BTNS_RUN do
-					local ms = findMoveset()
-					if ms then
-						for _, b in ipairs(BUTTONS) do
-							if not ms:FindFirstChild(b.slotName) then pcall(buildSlot, ms, b) end
+					if #BUTTONS > 0 then
+						local ms = findMoveset()
+						if ms then
+							for _, b in ipairs(BUTTONS) do
+								if not ms:FindFirstChild(b.slotName) then pcall(buildSlot, ms, b) end
+							end
 						end
 					end
-					task.wait(0.5)
+					task.wait(1)
 				end
 			end)
 		end
